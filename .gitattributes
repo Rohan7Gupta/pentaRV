@@ -1,0 +1,6 @@
+# GitHub language statistics: leave out files written by scripts, so the
+# language bar reflects the hand-written design (Verilog) and tools.
+tests/custom/random_*.S   linguist-generated
+tests/custom/divfast.S    linguist-generated
+tests/build/**            linguist-generated
+docs/*.svg                linguist-generated
