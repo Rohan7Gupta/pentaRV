@@ -5,6 +5,8 @@
 #   make diff TEST=...         run one test and compare with the ISS log
 #   make regress               run every test, compare every log, print a table
 #   make wave TEST=...         run one test with a VCD and open GTKWave
+#   make prog PROG=../sw/demo/demo   run any program (<PROG>.hex) and, if
+#                              <PROG>.iss.log exists, compare with it
 #   make lint                  Verilator lint
 #   make tests                 rebuild test programs (needs clang+lld or riscv gcc)
 #   make clean
@@ -40,6 +42,11 @@ wave: $(VVP)
 	$(VVPBIN) -n $(VVP) +hex=$(TESTDIR)/$(TEST).hex +trace=$(BUILD)/$(TEST).rtl.log +vcd=$(BUILD)/$(TEST).vcd +timeout=$(TIMEOUT)
 	gtkwave $(BUILD)/$(TEST).vcd &
 
+prog: $(VVP)
+	$(VVPBIN) -n $(VVP) +hex=$(PROG).hex +trace=$(BUILD)/$(notdir $(PROG)).rtl.log +timeout=$(TIMEOUT)
+	@if [ -f $(PROG).iss.log ]; then \
+	  $(PYTHON) $(ROOT)/tools/tracediff.py $(PROG).iss.log $(BUILD)/$(notdir $(PROG)).rtl.log --dump $(PROG).dump; fi
+
 regress: $(VVP)
 	$(PYTHON) $(ROOT)/tools/regress.py --vvp $(VVP) --tests $(TESTDIR) --out $(BUILD) --timeout $(TIMEOUT) --vvpbin $(VVPBIN)
 
@@ -52,4 +59,4 @@ tests:
 clean:
 	rm -rf $(BUILD)
 
-.PHONY: all run diff wave regress lint tests clean
+.PHONY: all run diff wave prog regress lint tests clean
