@@ -50,13 +50,16 @@ The design is checked against an executable reference model. Every test produces
 
 | Stage | Module(s) | Responsibility |
 |-------|-----------|----------------|
-| **IF** | `pentarv_core.v` | PC register; next PC from PC+4, a branch/jump target (EX), or a trap vector / `mepc` (MEM) |
-| **ID** | `decoder.v`, `imm_gen.v`, `regfile.v` | Decode and legality check, immediates, register read; illegal instruction, `ecall` and `ebreak` exceptions |
-| **EX** | `alu.v`, `pentarv_core.v` | Forwarding, ALU, branch comparison, jump targets, misaligned-target exception |
-| **MEM** | `pentarv_core.v`, `csr_file.v` | Load/store access and exceptions, CSR read/write, trap entry, `mret`, interrupts: the commit point |
-| **WB** | `pentarv_core.v` | Load alignment and sign extension, register write |
-| — | `hazard_unit.v` | Load-use stall and flush control |
-| — | `pentarv_soc.v`, `ram.v`, `clint.v` | Memory, timer, address decoding |
+| **IF** | `fetch.v`, `PC_module.v` | PC register; next PC from PC+4, a branch/jump target (EX), or a trap vector / `mepc` (MEM); IF/ID register |
+| **ID** | `decode.v`, `Control.v`, `immGen.v`, `RegFile.v` | Decode and legality check, immediates, register read; illegal instruction, `ecall` and `ebreak` exceptions; ID/EX register |
+| **EX** | `execute.v`, `alu.v` | Forwarding muxes, ALU (which also evaluates branch conditions), jump targets, misaligned-target exception; EX/MEM register |
+| **MEM** | `memory.v`, `CSR_RegFile.v`, `processor.v` | Store byte lanes and masks, load/store exceptions, CSR read/write, trap entry, `mret`, interrupts (the commit point); MEM/WB register |
+| **WB** | `writeback.v` | Load alignment and sign extension, result select |
+| — | `hazard.v` | Forwarding control, load-use stall, flushes |
+| — | `processor.v` | Wires the stages together; commit and trap logic |
+| — | `pentarv_soc.v`, `MEM.v`, `clint.v` | System: memory, timer, address decoding |
+
+The ALU uses one 33-bit subtraction for SUB, SLT, SLTU and all six branch conditions, and one right shifter for both shift directions (the left shift reverses the operand bits); both tricks are from swapforth/J1.
 
 ## Memory Map
 
@@ -90,14 +93,17 @@ Exceptions travel with their instruction and are taken when it reaches MEM. Inte
 
 ```
 pentaRV/
-├── rtl/                     RTL (ram.v is a simulation model; FPGA memories come later)
-│   ├── pentarv_core.v       pipeline, forwarding, commit logic
-│   ├── decoder.v  imm_gen.v  regfile.v  alu.v
-│   ├── hazard_unit.v        stalls and flushes
-│   ├── csr_file.v           machine-mode CSRs, traps, counters
-│   ├── pentarv_soc.v        core + RAM + CLINT
-│   ├── ram.v  clint.v
-│   └── pentarv_defines.vh
+├── rtl/                     RTL (MEM.v is a simulation model; FPGA memories come later)
+│   ├── processor.v          core top: stages, commit and trap logic
+│   ├── fetch.v  PC_module.v                       IF
+│   ├── decode.v  Control.v  immGen.v  RegFile.v   ID
+│   ├── execute.v  alu.v                           EX
+│   ├── memory.v  CSR_RegFile.v                    MEM
+│   ├── writeback.v                                WB
+│   ├── hazard.v             forwarding, stalls, flushes
+│   ├── pentarv_soc.v        system: core + MEM + CLINT
+│   ├── MEM.v  clint.v
+│   └── defines.v            shared macros (included, not compiled)
 ├── tb/tb_top.v              testbench: loads a program, writes the commit log
 ├── sim/Makefile             build, run, compare, regress, lint
 ├── tests/

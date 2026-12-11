@@ -1,10 +1,10 @@
-// PentaRV machine-mode CSR file.
+// Machine-mode CSR file.
 // CSR instructions are executed in the MEM stage, the pipeline's commit point,
 // together with trap entry and mret. That keeps every architectural side effect
 // in one place, so a trap or interrupt never leaves a half-executed instruction.
 `default_nettype none
 
-module csr_file (
+module CSR_RegFile (
     input  wire        clk,
     input  wire        rst,
 

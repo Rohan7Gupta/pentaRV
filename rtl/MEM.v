@@ -1,9 +1,9 @@
-// PentaRV RAM model: one instruction read port and one data read/write port.
+// Unified memory model: one instruction read port and one data read/write port.
 // Reads are combinational (as in the textbook pipeline). The FPGA version will
 // use synchronous block RAM; see the FPGA milestone in the spec.
 `default_nettype none
 
-module ram #(
+module MEM #(
     parameter WORDS = 65536            // 256 KiB
 ) (
     input  wire        clk,
