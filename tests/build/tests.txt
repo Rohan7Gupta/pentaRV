@@ -40,6 +40,7 @@ rv32ui-p-sub
 rv32ui-p-sw
 rv32ui-p-xor
 rv32ui-p-xori
+rv32mi-p-csr
 rv32mi-p-illegal
 rv32mi-p-instret_overflow
 rv32mi-p-lh-misaligned

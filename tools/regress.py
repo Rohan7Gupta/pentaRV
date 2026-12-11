@@ -16,6 +16,7 @@ def main():
     ap.add_argument("--tests", required=True)
     ap.add_argument("--out", required=True)
     ap.add_argument("--timeout", default="500000")
+    ap.add_argument("--vvpbin", default="vvp")
     a = ap.parse_args()
 
     names = [l.strip() for l in open(os.path.join(a.tests, "tests.txt")) if l.strip()]
@@ -25,7 +26,7 @@ def main():
     for name in names:
         log = os.path.join(a.out, name + ".rtl.log")
         p = subprocess.run(
-            ["vvp", "-n", a.vvp, "+hex=" + os.path.join(a.tests, name + ".hex"),
+            [a.vvpbin, "-n", a.vvp, "+hex=" + os.path.join(a.tests, name + ".hex"),
              "+trace=" + log, "+timeout=" + a.timeout],
             capture_output=True, text=True)
         out = p.stdout.strip().splitlines()

@@ -35,7 +35,10 @@ MSTATUS_MIE, MSTATUS_MPIE = 1 << 3, 1 << 7
 MSTATUS_MPP = 3 << 11            # hardwired to M
 MIE_MASK = (1 << 3) | (1 << 7) | (1 << 11)   # MSIE, MTIE, MEIE
 # CSRs whose values depend on timing; the trace diff ignores the values read
-VOLATILE_CSRS = {0xB00, 0xB80, 0xC00, 0xC80, 0xC01, 0xC81}
+# CSRs that exist but read as zero and ignore writes: mstatush, mconfigptr,
+# mhpmevent3-31, mhpmcounter3-31(h); and the read-only hpmcounter3-31(h)
+ZERO_CSRS = ({0x310, 0xF15} | set(range(0x323, 0x340)) | set(range(0xB03, 0xB20)) |
+             set(range(0xB83, 0xBA0)) | set(range(0xC03, 0xC20)) | set(range(0xC83, 0xCA0)))
 
 
 def sext(v, bits):
@@ -157,6 +160,8 @@ class Hart:
             return self.mtime >> 32
         if addr in (c["mvendorid"], c["marchid"], c["mimpid"], c["mhartid"]):
             return 0
+        if addr in ZERO_CSRS:
+            return 0
         return None                       # not implemented -> illegal
 
     def csr_write(self, addr, v):
@@ -180,8 +185,8 @@ class Hart:
             self.mcause = v
         elif addr == c["mtval"]:
             self.mtval = v
-        elif addr == c["mip"]:
-            pass                          # all bits read-only here
+        elif addr == c["mip"] or addr in ZERO_CSRS:
+            pass                          # read-only bits / hardwired zero
         elif addr == c["mcycle"]:
             self.mcycle = (self.mcycle & ~MASK32) | v
             self._wrote_cycle = True

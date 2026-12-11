@@ -41,7 +41,7 @@ wave: $(VVP)
 	gtkwave $(BUILD)/$(TEST).vcd &
 
 regress: $(VVP)
-	$(PYTHON) $(ROOT)/tools/regress.py --vvp $(VVP) --tests $(TESTDIR) --out $(BUILD) --timeout $(TIMEOUT)
+	$(PYTHON) $(ROOT)/tools/regress.py --vvp $(VVP) --tests $(TESTDIR) --out $(BUILD) --timeout $(TIMEOUT) --vvpbin $(VVPBIN)
 
 lint:
 	verilator --lint-only -Wall -Wno-DECLFILENAME -Wno-UNUSEDSIGNAL -I$(ROOT)/rtl --top-module pentarv_soc $(RTL)

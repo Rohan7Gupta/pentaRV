@@ -49,6 +49,18 @@ RVTEST_CODE_BEGIN
   csrrs a0, mvendorid, x0
   bnez s1, fail
 
+  # CSRs that exist but read as zero (and ignore writes)
+  TEST_CASE(23, a0, 0, csrr a0, 0x310);                     # mstatush
+  TEST_CASE(24, a0, 0, csrr a0, 0xF15);                     # mconfigptr
+  TEST_CASE(25, a0, 0, li a1, -1; csrw 0xB03, a1; csrr a0, 0xB03);   # mhpmcounter3
+  TEST_CASE(26, a0, 0, li a1, -1; csrw 0x33F, a1; csrr a0, 0x33F);   # mhpmevent31
+  TEST_CASE(27, a0, 0, csrr a0, 0xC9F);                     # hpmcounter31h
+  li TESTNUM, 28
+  li s1, 0
+  csrw 0xC03, a0                                            # read-only: traps
+  li t0, 1
+  bne s1, t0, fail
+
   TEST_PASSFAIL
 
   .align 2

@@ -5,7 +5,10 @@
 
 Values that legitimately depend on timing are not compared: reads of
 mcycle/cycle/time (and their high halves) and loads from the CLINT mtime
-registers. Prints the first mismatch with a few lines of context, and the
+registers. Values *computed from* those reads are compared, so tests must not
+let timing-dependent values flow into other registers, and must not read
+mip.MTIP while mtimecmp is near mtime. Self-modifying code must use fence.i
+(the RTL fetches ahead, as the spec allows; the ISS does not). Prints the first mismatch with a few lines of context, and the
 disassembly of the PCs involved if a .dump file is given.
 Exit code 0 = logs match.
 """
@@ -28,8 +31,10 @@ def normalize(line):
         volatile = (insn >> 20) in VOLATILE_CSRS
     if "ld" in f:
         volatile |= int(f[f.index("ld") + 1], 16) in VOLATILE_LOADS
-    if volatile and len(f) > 3 and f[2].startswith("x"):
-        f[3] = "--------"
+    if len(f) > 3 and f[2].startswith("x"):
+        f[2] = "x%d" % int(f[2][1:])          # x05 and x5 compare equal
+        if volatile:
+            f[3] = "--------"
     return " ".join(f)
 
 
@@ -80,6 +85,10 @@ def main():
             print("RTL:")
             show(rtl, i)
             sys.exit(1)
+    if len(rtl) > len(ref):
+        print("RTL log has %d extra line(s) after the reference ends" % (len(rtl) - len(ref)))
+        show(rtl, len(ref))
+        sys.exit(1)
     print("match (%d lines)" % len(ref))
 
 

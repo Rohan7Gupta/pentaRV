@@ -1,5 +1,5 @@
 
-/home/claude/rohan7gupta/pentarv/tests/build/custom-hazards.elf:	file format elf32-littleriscv
+custom-hazards.elf:	file format elf32-littleriscv
 
 Disassembly of section .text.init:
 

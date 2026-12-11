@@ -13,7 +13,7 @@ jobs:
           submodules: recursive
 
       - name: Install tools
-        run: sudo apt-get update && sudo apt-get install -y iverilog verilator clang lld
+        run: sudo apt-get update && sudo apt-get install -y iverilog verilator clang lld llvm
 
       - name: Build test programs and reference logs
         run: tools/build_tests.sh

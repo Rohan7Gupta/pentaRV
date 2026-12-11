@@ -67,7 +67,7 @@ The design is checked against an executable reference model. Every test produces
 | `0x0200_4000` – `0x0200_4007` | 8 B | CLINT `mtimecmp` |
 | `0x0200_BFF8` – `0x0200_BFFF` | 8 B | CLINT `mtime` (counts clock cycles) |
 
-Loads and stores must be naturally aligned; misaligned accesses trap. The CLINT accepts word accesses only. Any other address raises an access fault.
+Loads and stores must be naturally aligned; misaligned accesses trap. The whole `0x0200_xxxx` block is decoded as the CLINT and accepts word accesses only; unused CLINT offsets read 0 and ignore writes. Any address outside RAM and the CLINT raises an access fault.
 
 ## Traps and Interrupts
 
@@ -90,7 +90,7 @@ Exceptions travel with their instruction and are taken when it reaches MEM. Inte
 
 ```
 pentaRV/
-├── rtl/                     synthesizable RTL
+├── rtl/                     RTL (ram.v is a simulation model; FPGA memories come later)
 │   ├── pentarv_core.v       pipeline, forwarding, commit logic
 │   ├── decoder.v  imm_gen.v  regfile.v  alu.v
 │   ├── hazard_unit.v        stalls and flushes
@@ -163,11 +163,13 @@ tools/build_tests.sh
 |-------|----------------|
 | `tools/iss.py` | Executable specification of the architecture: RV32I, Zicsr, the CSR set, trap and interrupt rules, the memory map |
 | riscv-tests `rv32ui` (42 tests) | Every user-level instruction, including forwarding and load-use cases |
-| riscv-tests `rv32mi` (13 tests) | Illegal instructions, misaligned accesses and fetches, `ecall`/`ebreak`, counters |
+| riscv-tests `rv32mi` (14 tests) | Illegal instructions, misaligned accesses and fetches, `ecall`/`ebreak`, CSR access, counters |
 | `tests/custom` | `mscratch` read/modify/write, read-only and missing CSRs, software and timer interrupts in direct and vectored mode, hazards on load and CSR results, `minstret` and `mcountinhibit`, random programs |
 | `tools/tracediff.py` | Every committed instruction (PC, instruction, register write, memory access) and every trap must match the ISS exactly. Timing-dependent reads (`mcycle`, `time`, `mtime`) are not compared. |
 
-Not run, because PentaRV deliberately omits the feature: `rv32mi-breakpoint` (debug triggers), `rv32mi-pmpaddr` (PMP), `rv32mi-csr` (supervisor mode) and `rv32ui-ma_data` (misaligned accesses in hardware; PentaRV traps instead).
+Not run, because PentaRV deliberately omits the feature: `rv32mi-breakpoint` (debug triggers), `rv32mi-pmpaddr` (PMP) and `rv32ui-ma_data` (misaligned accesses in hardware; PentaRV traps instead).
+
+Two rules for writing tests that compare cleanly: self-modifying code must execute `fence.i` before running the modified instructions (the pipeline fetches ahead, which the spec allows), and values read from `mcycle`, `time` or `mtime` must not flow into other registers, since cycle counts differ between the RTL and the ISS.
 
 ## Status
 
@@ -176,8 +178,9 @@ Not run, because PentaRV deliberately omits the feature: `rv32mi-breakpoint` (de
 | RV32I, Zicsr, Zifencei | ✅ |
 | Forwarding, load-use stall, branch flush | ✅ |
 | Precise exceptions, `ecall`, `ebreak`, `mret` | ✅ |
-| Timer, software and external interrupts; vectored `mtvec` | ✅ |
-| Counters (`mcycle`, `minstret`, `time`, `mcountinhibit`) | ✅ |
+| Timer and software interrupts; vectored `mtvec` | ✅ |
+| External interrupt input (`irq_external`) | ✅ implemented, not yet exercised by a test (the testbench ties it low) |
+| Counters (`mcycle`, `minstret`, `time`, `mcountinhibit`); `mstatush`, `mconfigptr` and HPM counters read as zero | ✅ |
 | RV32M (multiply/divide) | 🚧 Next |
 | FPGA version (synchronous block RAM, UART, boot loader) | 🚧 Planned |
 | Xpai ML extension | 🚧 Planned |

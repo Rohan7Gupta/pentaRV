@@ -42,7 +42,9 @@ module tb_top;
             $dumpfile(vcdfile);
             $dumpvars(0, tb_top);
         end
-        $readmemh(hexfile, dut.u_ram.mem);
+        // wait one time step so ram.v's zero-fill (also at time 0) has run;
+        // otherwise the two initial blocks race and may wipe the program
+        #1 $readmemh(hexfile, dut.u_ram.mem);
         cycles = 0;
         retired = 0;
         done = 1'b0;

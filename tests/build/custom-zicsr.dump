@@ -1,5 +1,5 @@
 
-/home/claude/rohan7gupta/pentarv/tests/build/custom-zicsr.elf:	file format elf32-littleriscv
+custom-zicsr.elf:	file format elf32-littleriscv
 
 Disassembly of section .text.init:
 
@@ -15,7 +15,7 @@ Disassembly of section .text.init:
       18: 93 0f b0 00  	li	t6, 0xb
       1c: 63 02 ff 03  	beq	t5, t6, 0x40 <write_tohost>
       20: 17 0f 00 00  	auipc	t5, 0x0
-      24: 13 0f 8f 39  	addi	t5, t5, 0x398
+      24: 13 0f cf 40  	addi	t5, t5, 0x40c
       28: 63 04 0f 00  	beqz	t5, 0x30 <trap_vector+0x2c>
       2c: 67 00 0f 00  	jr	t5
       30: 73 2f 20 34  	csrr	t5, mcause
@@ -122,46 +122,46 @@ Disassembly of section .text.init:
      1a4: 73 10 00 34  	csrw	mscratch, zero
      1a8: 73 25 00 34  	csrr	a0, mscratch
      1ac: 93 03 00 00  	li	t2, 0x0
-     1b0: 63 1c 75 1c  	bne	a0, t2, 0x388 <fail>
+     1b0: 63 16 75 24  	bne	a0, t2, 0x3fc <fail>
 
 000001b4 <test_3>:
      1b4: 93 01 30 00  	li	gp, 0x3
      1b8: 73 55 00 34  	csrrwi	a0, mscratch, 0x0
      1bc: 73 d5 07 34  	csrrwi	a0, mscratch, 0xf
      1c0: 93 03 00 00  	li	t2, 0x0
-     1c4: 63 12 75 1c  	bne	a0, t2, 0x388 <fail>
+     1c4: 63 1c 75 22  	bne	a0, t2, 0x3fc <fail>
 
 000001c8 <test_4>:
      1c8: 93 01 40 00  	li	gp, 0x4
      1cc: 73 60 08 34  	csrsi	mscratch, 0x10
      1d0: 73 25 00 34  	csrr	a0, mscratch
      1d4: 93 03 f0 01  	li	t2, 0x1f
-     1d8: 63 18 75 1a  	bne	a0, t2, 0x388 <fail>
+     1d8: 63 12 75 22  	bne	a0, t2, 0x3fc <fail>
      1dc: 73 d0 01 34  	csrwi	mscratch, 0x3
 
 000001e0 <test_5>:
      1e0: 93 01 50 00  	li	gp, 0x5
      1e4: 73 25 00 34  	csrr	a0, mscratch
      1e8: 93 03 30 00  	li	t2, 0x3
-     1ec: 63 1e 75 18  	bne	a0, t2, 0x388 <fail>
+     1ec: 63 18 75 20  	bne	a0, t2, 0x3fc <fail>
 
 000001f0 <test_6>:
      1f0: 93 01 60 00  	li	gp, 0x6
      1f4: f3 f5 00 34  	csrrci	a1, mscratch, 0x1
      1f8: 93 03 30 00  	li	t2, 0x3
-     1fc: 63 96 75 18  	bne	a1, t2, 0x388 <fail>
+     1fc: 63 90 75 20  	bne	a1, t2, 0x3fc <fail>
 
 00000200 <test_7>:
      200: 93 01 70 00  	li	gp, 0x7
      204: 73 66 02 34  	csrrsi	a2, mscratch, 0x4
      208: 93 03 20 00  	li	t2, 0x2
-     20c: 63 1e 76 16  	bne	a2, t2, 0x388 <fail>
+     20c: 63 18 76 1e  	bne	a2, t2, 0x3fc <fail>
 
 00000210 <test_8>:
      210: 93 01 80 00  	li	gp, 0x8
      214: f3 56 01 34  	csrrwi	a3, mscratch, 0x2
      218: 93 03 60 00  	li	t2, 0x6
-     21c: 63 96 76 16  	bne	a3, t2, 0x388 <fail>
+     21c: 63 90 76 1e  	bne	a3, t2, 0x3fc <fail>
 
 00000220 <test_9>:
      220: 93 01 90 00  	li	gp, 0x9
@@ -169,7 +169,7 @@ Disassembly of section .text.init:
      228: 13 05 a5 de  	addi	a0, a0, -0x216
      22c: f3 15 05 34  	csrrw	a1, mscratch, a0
      230: 93 03 20 00  	li	t2, 0x2
-     234: 63 9a 75 14  	bne	a1, t2, 0x388 <fail>
+     234: 63 94 75 1c  	bne	a1, t2, 0x3fc <fail>
 
 00000238 <test_10>:
      238: 93 01 a0 00  	li	gp, 0xa
@@ -178,7 +178,7 @@ Disassembly of section .text.init:
      244: f3 35 05 34  	csrrc	a1, mscratch, a0
      248: b7 23 ad 0b  	lui	t2, 0xbad2
      24c: 93 83 a3 de  	addi	t2, t2, -0x216
-     250: 63 9c 75 12  	bne	a1, t2, 0x388 <fail>
+     250: 63 96 75 1a  	bne	a1, t2, 0x3fc <fail>
 
 00000254 <test_11>:
      254: 93 01 b0 00  	li	gp, 0xb
@@ -186,7 +186,7 @@ Disassembly of section .text.init:
      25c: 13 05 f5 ee  	addi	a0, a0, -0x111
      260: f3 25 05 34  	csrrs	a1, mscratch, a0
      264: b7 03 ad 0b  	lui	t2, 0xbad0
-     268: 63 90 75 12  	bne	a1, t2, 0x388 <fail>
+     268: 63 9a 75 18  	bne	a1, t2, 0x3fc <fail>
 
 0000026c <test_12>:
      26c: 93 01 c0 00  	li	gp, 0xc
@@ -195,7 +195,7 @@ Disassembly of section .text.init:
      278: 73 15 05 34  	csrrw	a0, mscratch, a0
      27c: b7 c3 ad 0b  	lui	t2, 0xbadc
      280: 93 83 f3 ee  	addi	t2, t2, -0x111
-     284: 63 12 75 10  	bne	a0, t2, 0x388 <fail>
+     284: 63 1c 75 16  	bne	a0, t2, 0x3fc <fail>
 
 00000288 <test_13>:
      288: 93 01 d0 00  	li	gp, 0xd
@@ -204,7 +204,7 @@ Disassembly of section .text.init:
      294: 73 35 05 34  	csrrc	a0, mscratch, a0
      298: b7 23 ad 0b  	lui	t2, 0xbad2
      29c: 93 83 a3 de  	addi	t2, t2, -0x216
-     2a0: 63 14 75 0e  	bne	a0, t2, 0x388 <fail>
+     2a0: 63 1e 75 14  	bne	a0, t2, 0x3fc <fail>
 
 000002a4 <test_14>:
      2a4: 93 01 e0 00  	li	gp, 0xe
@@ -212,14 +212,14 @@ Disassembly of section .text.init:
      2ac: 13 05 f5 ee  	addi	a0, a0, -0x111
      2b0: 73 25 05 34  	csrrs	a0, mscratch, a0
      2b4: b7 03 ad 0b  	lui	t2, 0xbad0
-     2b8: 63 18 75 0c  	bne	a0, t2, 0x388 <fail>
+     2b8: 63 12 75 14  	bne	a0, t2, 0x3fc <fail>
 
 000002bc <test_15>:
      2bc: 93 01 f0 00  	li	gp, 0xf
      2c0: 73 25 00 34  	csrr	a0, mscratch
      2c4: b7 c3 ad 0b  	lui	t2, 0xbadc
      2c8: 93 83 f3 ee  	addi	t2, t2, -0x111
-     2cc: 63 1e 75 0a  	bne	a0, t2, 0x388 <fail>
+     2cc: 63 18 75 12  	bne	a0, t2, 0x3fc <fail>
 
 000002d0 <test_16>:
      2d0: 93 01 00 01  	li	gp, 0x10
@@ -227,7 +227,7 @@ Disassembly of section .text.init:
      2d8: 73 25 00 30  	csrr	a0, mstatus
      2dc: 93 03 30 00  	li	t2, 0x3
      2e0: 93 93 b3 00  	slli	t2, t2, 0xb
-     2e4: 63 12 75 0a  	bne	a0, t2, 0x388 <fail>
+     2e4: 63 1c 75 10  	bne	a0, t2, 0x3fc <fail>
 
 000002e8 <test_17>:
      2e8: 93 01 10 01  	li	gp, 0x11
@@ -237,7 +237,7 @@ Disassembly of section .text.init:
      2f8: 73 50 00 30  	csrwi	mstatus, 0x0
      2fc: b7 23 00 00  	lui	t2, 0x2
      300: 93 83 83 88  	addi	t2, t2, -0x778
-     304: 63 12 75 08  	bne	a0, t2, 0x388 <fail>
+     304: 63 1c 75 0e  	bne	a0, t2, 0x3fc <fail>
 
 00000308 <test_18>:
      308: 93 01 20 01  	li	gp, 0x12
@@ -248,7 +248,7 @@ Disassembly of section .text.init:
      31c: 93 85 c5 ce  	addi	a1, a1, -0x314
      320: 73 90 55 30  	csrw	mtvec, a1
      324: 93 03 10 10  	li	t2, 0x101
-     328: 63 10 75 06  	bne	a0, t2, 0x388 <fail>
+     328: 63 1a 75 0c  	bne	a0, t2, 0x3fc <fail>
 
 0000032c <test_19>:
      32c: 93 01 30 01  	li	gp, 0x13
@@ -258,46 +258,85 @@ Disassembly of section .text.init:
      33c: 73 25 10 34  	csrr	a0, mepc
      340: b7 13 00 00  	lui	t2, 0x1
      344: 93 83 43 23  	addi	t2, t2, 0x234
-     348: 63 10 75 04  	bne	a0, t2, 0x388 <fail>
+     348: 63 1a 75 0a  	bne	a0, t2, 0x3fc <fail>
      34c: 93 01 40 01  	li	gp, 0x14
      350: 93 04 00 00  	li	s1, 0x0
      354: 73 10 15 f1  	csrw	mvendorid, a0
      358: 93 02 10 00  	li	t0, 0x1
-     35c: 63 96 54 02  	bne	s1, t0, 0x388 <fail>
+     35c: 63 90 54 0a  	bne	s1, t0, 0x3fc <fail>
      360: 93 01 50 01  	li	gp, 0x15
      364: 93 04 00 00  	li	s1, 0x0
      368: 73 25 00 18  	csrr	a0, satp
      36c: 93 02 10 00  	li	t0, 0x1
-     370: 63 9c 54 00  	bne	s1, t0, 0x388 <fail>
+     370: 63 96 54 08  	bne	s1, t0, 0x3fc <fail>
      374: 93 01 60 01  	li	gp, 0x16
      378: 93 04 00 00  	li	s1, 0x0
      37c: 73 25 10 f1  	csrr	a0, mvendorid
-     380: 63 94 04 00  	bnez	s1, 0x388 <fail>
-     384: 63 10 30 02  	bne	zero, gp, 0x3a4 <pass>
+     380: 63 9e 04 06  	bnez	s1, 0x3fc <fail>
 
-00000388 <fail>:
-     388: 0f 00 f0 0f  	fence
-     38c: 63 80 01 00  	beqz	gp, 0x38c <fail+0x4>
-     390: 93 91 11 00  	slli	gp, gp, 0x1
-     394: 93 e1 11 00  	ori	gp, gp, 0x1
-     398: 93 08 d0 05  	li	a7, 0x5d
-     39c: 13 85 01 00  	mv	a0, gp
-     3a0: 73 00 00 00  	ecall
+00000384 <test_23>:
+     384: 93 01 70 01  	li	gp, 0x17
+     388: 73 25 00 31  	csrr	a0, mstatush
+     38c: 93 03 00 00  	li	t2, 0x0
+     390: 63 16 75 06  	bne	a0, t2, 0x3fc <fail>
 
-000003a4 <pass>:
-     3a4: 0f 00 f0 0f  	fence
-     3a8: 93 01 10 00  	li	gp, 0x1
-     3ac: 93 08 d0 05  	li	a7, 0x5d
-     3b0: 13 05 00 00  	li	a0, 0x0
-     3b4: 73 00 00 00  	ecall
+00000394 <test_24>:
+     394: 93 01 80 01  	li	gp, 0x18
+     398: 73 25 50 f1  	csrr	a0, mconfigptr
+     39c: 93 03 00 00  	li	t2, 0x0
+     3a0: 63 1e 75 04  	bne	a0, t2, 0x3fc <fail>
 
-000003b8 <mtvec_handler>:
-     3b8: f3 22 20 34  	csrr	t0, mcause
-     3bc: 13 03 20 00  	li	t1, 0x2
-     3c0: e3 94 62 fc  	bne	t0, t1, 0x388 <fail>
-     3c4: 93 84 14 00  	addi	s1, s1, 0x1
-     3c8: f3 22 10 34  	csrr	t0, mepc
-     3cc: 93 82 42 00  	addi	t0, t0, 0x4
-     3d0: 73 90 12 34  	csrw	mepc, t0
-     3d4: 73 00 20 30  	mret
-     3d8: 73 10 00 c0  	unimp
+000003a4 <test_25>:
+     3a4: 93 01 90 01  	li	gp, 0x19
+     3a8: 93 05 f0 ff  	li	a1, -0x1
+     3ac: 73 90 35 b0  	csrw	mhpmcounter3, a1
+     3b0: 73 25 30 b0  	csrr	a0, mhpmcounter3
+     3b4: 93 03 00 00  	li	t2, 0x0
+     3b8: 63 12 75 04  	bne	a0, t2, 0x3fc <fail>
+
+000003bc <test_26>:
+     3bc: 93 01 a0 01  	li	gp, 0x1a
+     3c0: 93 05 f0 ff  	li	a1, -0x1
+     3c4: 73 90 f5 33  	csrw	mhpmevent31, a1
+     3c8: 73 25 f0 33  	csrr	a0, mhpmevent31
+     3cc: 93 03 00 00  	li	t2, 0x0
+     3d0: 63 16 75 02  	bne	a0, t2, 0x3fc <fail>
+
+000003d4 <test_27>:
+     3d4: 93 01 b0 01  	li	gp, 0x1b
+     3d8: 73 25 f0 c9  	csrr	a0, hpmcounter31h
+     3dc: 93 03 00 00  	li	t2, 0x0
+     3e0: 63 1e 75 00  	bne	a0, t2, 0x3fc <fail>
+     3e4: 93 01 c0 01  	li	gp, 0x1c
+     3e8: 93 04 00 00  	li	s1, 0x0
+     3ec: 73 10 35 c0  	csrw	hpmcounter3, a0
+     3f0: 93 02 10 00  	li	t0, 0x1
+     3f4: 63 94 54 00  	bne	s1, t0, 0x3fc <fail>
+     3f8: 63 10 30 02  	bne	zero, gp, 0x418 <pass>
+
+000003fc <fail>:
+     3fc: 0f 00 f0 0f  	fence
+     400: 63 80 01 00  	beqz	gp, 0x400 <fail+0x4>
+     404: 93 91 11 00  	slli	gp, gp, 0x1
+     408: 93 e1 11 00  	ori	gp, gp, 0x1
+     40c: 93 08 d0 05  	li	a7, 0x5d
+     410: 13 85 01 00  	mv	a0, gp
+     414: 73 00 00 00  	ecall
+
+00000418 <pass>:
+     418: 0f 00 f0 0f  	fence
+     41c: 93 01 10 00  	li	gp, 0x1
+     420: 93 08 d0 05  	li	a7, 0x5d
+     424: 13 05 00 00  	li	a0, 0x0
+     428: 73 00 00 00  	ecall
+
+0000042c <mtvec_handler>:
+     42c: f3 22 20 34  	csrr	t0, mcause
+     430: 13 03 20 00  	li	t1, 0x2
+     434: e3 94 62 fc  	bne	t0, t1, 0x3fc <fail>
+     438: 93 84 14 00  	addi	s1, s1, 0x1
+     43c: f3 22 10 34  	csrr	t0, mepc
+     440: 93 82 42 00  	addi	t0, t0, 0x4
+     444: 73 90 12 34  	csrw	mepc, t0
+     448: 73 00 20 30  	mret
+     44c: 73 10 00 c0  	unimp

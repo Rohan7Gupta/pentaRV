@@ -15,7 +15,8 @@ ENV=$RT/env/p
 MACROS=$RT/isa/macros/scalar
 mkdir -p "$OUT"
 
-if command -v clang >/dev/null && command -v ld.lld >/dev/null; then
+if command -v clang >/dev/null && command -v ld.lld >/dev/null &&
+   command -v llvm-objcopy >/dev/null && command -v llvm-objdump >/dev/null; then
   CC=(clang --target=riscv32-unknown-elf -fuse-ld=lld)
   OBJCOPY=llvm-objcopy; OBJDUMP=llvm-objdump
 else
@@ -25,22 +26,25 @@ else
     fi
   done
 fi
-[ -n "${CC:-}" ] || { echo "no RISC-V compiler found (clang+lld or riscv*-elf-gcc)"; exit 1; }
+[ -n "${CC:-}" ] || { echo "no RISC-V toolchain found (clang + lld + llvm-objcopy/objdump, or riscv*-elf-gcc)"; exit 1; }
 FLAGS=(-march=rv32i_zicsr_zifencei -mabi=ilp32 -mno-relax -nostdlib -static -T "$LINK")
 
 # Tests that need features PentaRV deliberately does not implement:
-#   breakpoint (debug triggers), pmpaddr (PMP), csr (supervisor mode),
+#   breakpoint (debug triggers), pmpaddr (PMP),
 #   ma_data (misaligned loads/stores in hardware; PentaRV traps instead)
-SKIP="rv32mi-p-breakpoint rv32mi-p-pmpaddr rv32mi-p-csr rv32ui-p-ma_data"
+SKIP="rv32mi-p-breakpoint rv32mi-p-pmpaddr rv32ui-p-ma_data"
 
 build() {   # build <name> <source> <include dirs...>
   local name=$1 src=$2; shift 2
   local inc=(); for d in "$@"; do inc+=(-I "$d"); done
-  "${CC[@]}" "${FLAGS[@]}" "${inc[@]}" "$src" -o "$OUT/$name.elf"
-  $OBJCOPY -O binary "$OUT/$name.elf" "$OUT/$name.bin"
-  python3 "$ROOT/tools/elf2hex.py" "$OUT/$name.bin" "$OUT/$name.hex"
-  $OBJDUMP -d "$OUT/$name.elf" > "$OUT/$name.dump"
-  rm -f "$OUT/$name.bin" "$OUT/$name.elf"
+  # build inside $OUT with relative names so the .dump files hold no
+  # machine-specific paths
+  ( cd "$OUT" &&
+    "${CC[@]}" "${FLAGS[@]}" "${inc[@]}" "$src" -o "$name.elf" &&
+    $OBJCOPY -O binary "$name.elf" "$name.bin" &&
+    python3 "$ROOT/tools/elf2hex.py" "$name.bin" "$name.hex" &&
+    $OBJDUMP -d "$name.elf" > "$name.dump" &&
+    rm -f "$name.bin" "$name.elf" )
 }
 
 list=()

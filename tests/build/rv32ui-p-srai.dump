@@ -1,5 +1,5 @@
 
-/home/claude/rohan7gupta/pentarv/tests/build/rv32ui-p-srai.elf:	file format elf32-littleriscv
+rv32ui-p-srai.elf:	file format elf32-littleriscv
 
 Disassembly of section .text.init:
 

@@ -45,7 +45,7 @@ module csr_file (
                CYCLE     = 12'hC00, TIME     = 12'hC01, INSTRET = 12'hC02,
                CYCLEH    = 12'hC80, TIMEH    = 12'hC81, INSTRETH = 12'hC82,
                MVENDORID = 12'hF11, MARCHID  = 12'hF12, MIMPID  = 12'hF13,
-               MHARTID   = 12'hF14;
+               MHARTID   = 12'hF14, MSTATUSH = 12'h310, MCONFIGPTR = 12'hF15;
 
     localparam [31:0] MISA_VALUE = 32'h4000_0100;   // RV32I
 
@@ -61,6 +61,13 @@ module csr_file (
     wire [31:0] mip     = {20'b0, irq_meip, 3'b0, irq_mtip, 3'b0, irq_msip, 3'b0};
 
     // ------------------------------------------------------------ read
+    // mhpmevent3-31, mhpmcounter3-31(h), hpmcounter3-31(h): exist, read 0
+    wire hpm_zero = (addr >= 12'h323 && addr <= 12'h33F) ||
+                    (addr >= 12'hB03 && addr <= 12'hB1F) ||
+                    (addr >= 12'hB83 && addr <= 12'hB9F) ||
+                    (addr >= 12'hC03 && addr <= 12'hC1F) ||
+                    (addr >= 12'hC83 && addr <= 12'hC9F);
+
     reg exists;
     always @(*) begin
         exists = 1'b1;
@@ -81,10 +88,10 @@ module csr_file (
             MINSTRETH, INSTRETH: rdata = minstret[63:32];
             TIME:               rdata = mtime[31:0];
             TIMEH:              rdata = mtime[63:32];
-            MVENDORID, MARCHID, MIMPID, MHARTID: rdata = 32'd0;
+            MVENDORID, MARCHID, MIMPID, MHARTID, MSTATUSH, MCONFIGPTR: rdata = 32'd0;
             default: begin
                 rdata  = 32'd0;
-                exists = 1'b0;
+                exists = hpm_zero;   // unimplemented HPM counters/events read 0
             end
         endcase
     end
