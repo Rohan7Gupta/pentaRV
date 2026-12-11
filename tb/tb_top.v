@@ -42,9 +42,9 @@ module tb_top;
             $dumpfile(vcdfile);
             $dumpvars(0, tb_top);
         end
-        // wait one time step so ram.v's zero-fill (also at time 0) has run;
+        // wait one time step so MEM.v's zero-fill (also at time 0) has run;
         // otherwise the two initial blocks race and may wipe the program
-        #1 $readmemh(hexfile, dut.u_ram.mem);
+        #1 $readmemh(hexfile, dut.u_mem.mem);
         cycles = 0;
         retired = 0;
         done = 1'b0;
@@ -55,21 +55,21 @@ module tb_top;
     // ------------------------------------------------------------------ trace
     // One line per committed instruction (from WB) and per trap (from MEM).
     wire        validW   = dut.u_core.validW;
-    wire [31:0] pcW      = dut.u_core.pcW;
+    wire [31:0] pcW      = dut.u_core.PCW;
     wire [31:0] instrW   = dut.u_core.instrW;
-    wire        rwW      = dut.u_core.regWriteW;
+    wire        rwW      = dut.u_core.RegWriteW;
     wire [4:0]  rdW      = dut.u_core.rdW;
     wire [31:0] resW     = dut.u_core.resultW;
-    wire        ldW      = dut.u_core.memReadW;
-    wire        stW      = dut.u_core.memWriteW;
+    wire        ldW      = dut.u_core.MemtoRegW;
+    wire        stW      = dut.u_core.MemWriteW;
     wire [31:0] addrW    = dut.u_core.addrW;
-    wire [31:0] sdataW   = dut.u_core.storeDataW;
+    wire [31:0] sdataW   = dut.u_core.r2W;
     wire [1:0]  sizeW    = instrW[13:12];
 
     wire        trapM    = dut.u_core.trapTakeM;
     wire        irqM     = dut.u_core.irqTakeM;
     wire [4:0]  causeM   = dut.u_core.trapCauseM;
-    wire [31:0] epcM     = dut.u_core.pcM;
+    wire [31:0] epcM     = dut.u_core.PCM;
     wire [31:0] tvalM    = dut.u_core.trapTvalM;
 
     reg [31:0] sval;
@@ -99,7 +99,7 @@ module tb_top;
             if (trapM && tracing && !done)
                 $fwrite(trace_fd, "trap %08x %08x %08x\n", {irqM, 26'b0, causeM}, epcM, tvalM);
             if (!done && cycles >= timeout) begin
-                $display("TIMEOUT after %0d cycles (pc %08x)", cycles, dut.u_core.pcF);
+                $display("TIMEOUT after %0d cycles (pc %08x)", cycles, dut.u_core.PCF);
                 done = 1'b1;
                 if (tracing) $fclose(trace_fd);
                 $finish;

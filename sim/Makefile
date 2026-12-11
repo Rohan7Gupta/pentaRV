@@ -10,7 +10,7 @@
 #   make clean
 
 ROOT     := ..
-RTL      := $(wildcard $(ROOT)/rtl/*.v)
+RTL      := $(filter-out %/defines.v,$(wildcard $(ROOT)/rtl/*.v))
 TB       := $(ROOT)/tb/tb_top.v
 BUILD    := build
 TESTDIR  := $(ROOT)/tests/build
@@ -24,7 +24,7 @@ PYTHON   ?= python3
 
 all: $(VVP)
 
-$(VVP): $(RTL) $(TB) $(ROOT)/rtl/pentarv_defines.vh | $(BUILD)
+$(VVP): $(RTL) $(TB) $(ROOT)/rtl/defines.v | $(BUILD)
 	$(IVERILOG) -g2012 -Wall -Wno-timescale -DPENTARV_ASSERTS -I $(ROOT)/rtl -s tb_top -o $@ $(TB) $(RTL)
 
 $(BUILD):

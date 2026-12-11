@@ -33,7 +33,7 @@ module pentarv_soc #(
 
     wire [31:0] ram_irdata, ram_drdata, clint_rdata;
 
-    pentarv_core u_core (
+    processor u_core (
         .clk        (clk),
         .rst        (rst),
         .imem_addr  (imem_addr),
@@ -53,7 +53,7 @@ module pentarv_soc #(
         .irq_meip   (irq_external)
     );
 
-    ram #(.WORDS(RAM_WORDS)) u_ram (
+    MEM #(.WORDS(RAM_WORDS)) u_mem (
         .clk    (clk),
         .iaddr  (imem_addr),
         .irdata (ram_irdata),
