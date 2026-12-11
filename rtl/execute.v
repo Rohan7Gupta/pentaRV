@@ -85,9 +85,10 @@ module execute (
         .branch (branchE)
     );
 
-    // RV32M: multiply in one cycle, divide over 34 cycles (busy stalls EX)
+    // RV32M: multiply in one cycle; divide in 1 cycle (trivial cases) or
+    // k + 2 cycles, 34 with DIV_FAST = 0 (busy stalls EX)
     wire [31:0] mulDivOutE;
-    muldiv mdu (
+    muldiv #(.DIV_FAST(`PENTARV_DIV_FAST)) mdu (
         .clk    (clk),
         .rst    (rst),
         .valid  (validE && IsMulDivE),

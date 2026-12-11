@@ -4,6 +4,7 @@
 #   make run TEST=rv32ui-p-add run one test, write its commit log
 #   make diff TEST=...         run one test and compare with the ISS log
 #   make regress               run every test, compare every log, print a table
+#   make regress DIV_FAST=0    same, with the fixed-latency (34-cycle) divider
 #   make wave TEST=...         run one test with a VCD and open GTKWave
 #   make prog PROG=../sw/demo/demo   run any program (<PROG>.hex) and, if
 #                              <PROG>.iss.log exists, compare with it
@@ -16,7 +17,8 @@ RTL      := $(filter-out %/defines.v,$(wildcard $(ROOT)/rtl/*.v))
 TB       := $(ROOT)/tb/tb_top.v
 BUILD    := build
 TESTDIR  := $(ROOT)/tests/build
-VVP      := $(BUILD)/pentarv.vvp
+DIV_FAST ?= 1
+VVP      := $(BUILD)/pentarv_divfast$(DIV_FAST).vvp
 TEST     ?= rv32ui-p-add
 TIMEOUT  ?= 500000
 
@@ -27,7 +29,7 @@ PYTHON   ?= python3
 all: $(VVP)
 
 $(VVP): $(RTL) $(TB) $(ROOT)/rtl/defines.v | $(BUILD)
-	$(IVERILOG) -g2012 -Wall -Wno-timescale -DPENTARV_ASSERTS -I $(ROOT)/rtl -s tb_top -o $@ $(TB) $(RTL)
+	$(IVERILOG) -g2012 -Wall -Wno-timescale -DPENTARV_ASSERTS -DPENTARV_DIV_FAST=$(DIV_FAST) -I $(ROOT)/rtl -s tb_top -o $@ $(TB) $(RTL)
 
 $(BUILD):
 	mkdir -p $(BUILD)
@@ -51,7 +53,7 @@ regress: $(VVP)
 	$(PYTHON) $(ROOT)/tools/regress.py --vvp $(VVP) --tests $(TESTDIR) --out $(BUILD) --timeout $(TIMEOUT) --vvpbin $(VVPBIN)
 
 lint:
-	verilator --lint-only -Wall -Wno-DECLFILENAME -Wno-UNUSEDSIGNAL -I$(ROOT)/rtl --top-module pentarv_soc $(RTL)
+	verilator --lint-only -Wall -Wno-DECLFILENAME -Wno-UNUSEDSIGNAL -I$(ROOT)/rtl -DPENTARV_DIV_FAST=$(DIV_FAST) --top-module pentarv_soc $(RTL)
 
 tests:
 	$(ROOT)/tools/build_tests.sh

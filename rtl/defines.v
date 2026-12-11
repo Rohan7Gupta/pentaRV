@@ -78,4 +78,11 @@
 
 `define     RESET_PC     32'h0000_0000
 
+// Divider: 1 = fast paths + early termination (3..33 cycles, 1 for the
+// trivial cases), 0 = fixed 34 cycles. Override with +define / -D, e.g.
+// `make regress DIV_FAST=0` in sim/.
+`ifndef PENTARV_DIV_FAST
+`define     PENTARV_DIV_FAST     1
+`endif
+
 `endif

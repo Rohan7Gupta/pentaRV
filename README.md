@@ -32,7 +32,7 @@ The design is checked against an executable reference model. Every test produces
 ## Features
 
 - **ISA:** RV32I, M (multiply/divide), Zicsr, Zifencei; machine mode only
-- **Multiply/divide:** single-cycle multiplier (all four variants from one 33×33 multiply); 34-cycle iterative divider that stalls EX. An interrupt that arrives during a divide is taken when the divide reaches MEM: the divide is discarded and runs again after `mret`, so interrupt latency can grow by up to about 34 cycles.
+- **Multiply/divide:** single-cycle multiplier (all four variants from one 33×33 multiply); iterative divider with early termination. Division by zero, by 1 (or −1 for signed `div`/`rem`), and a dividend smaller in magnitude than the divisor finish in one cycle with no stall; other divides stall EX for k + 2 cycles, where k = clz(|divisor|) − clz(|dividend|) + 1 is the number of quotient bits (3 to 33 cycles, e.g. 6 for `100 / 10`). The `DIV_FAST` parameter of `muldiv.v` set to 0 gives a fixed 34-cycle divide instead, for constant-time code or a smaller design. An interrupt that arrives during a divide is taken when the divide reaches MEM: the divide is discarded and runs again after `mret`, so interrupt latency can grow by up to the divide time.
 - **Pipeline:** IF, ID, EX, MEM, WB, with a valid bit per stage
 - **Hazards:**
   - Full forwarding from EX/MEM and MEM/WB into EX
@@ -172,7 +172,7 @@ tools/build_tests.sh
 | riscv-tests `rv32ui` (42 tests) | Every user-level instruction, including forwarding and load-use cases |
 | riscv-tests `rv32um` (8 tests) | Every multiply, divide and remainder instruction, including division by zero and overflow |
 | riscv-tests `rv32mi` (14 tests) | Illegal instructions, misaligned accesses and fetches, `ecall`/`ebreak`, CSR access, counters |
-| `tests/custom` (11 tests) | `mscratch` read/modify/write, read-only and missing CSRs, software and timer interrupts in direct and vectored mode, hazards on load and CSR results, `minstret` and `mcountinhibit`; multiply/divide in the pipeline (forwarding, divide after a load, back-to-back divides, a trap cancelling a divide, an interrupt during a divide, divides around branches, `fence.i` and `mret`); random programs with and without RV32M |
+| `tests/custom` (13 tests) | `mscratch` read/modify/write, read-only and missing CSRs, software and timer interrupts in direct and vectored mode, hazards on load and CSR results, `minstret` and `mcountinhibit`; multiply/divide in the pipeline (forwarding, divide after a load, back-to-back divides, a trap cancelling a divide, an interrupt during a divide, divides around branches, `fence.i` and `mret`); divider fast paths and early termination on boundary operands, with forwarding into and out of 1-cycle divides; random programs with and without RV32M |
 | `tools/tracediff.py` | Every committed instruction (PC, instruction, register write, memory access) and every trap must match the ISS exactly. Timing-dependent reads (`mcycle`, `time`, `mtime`) are not compared. |
 
 Not run, because PentaRV deliberately omits the feature: `rv32mi-breakpoint` (debug triggers), `rv32mi-pmpaddr` (PMP) and `rv32ui-ma_data` (misaligned accesses in hardware; PentaRV traps instead).
@@ -198,7 +198,7 @@ Two rules for writing tests that compare cleanly: self-modifying code must execu
 - [x] Load-use stall and single-driver hazard/flush logic
 - [x] Precise traps, Zicsr, `mret`, interrupts, counters
 - [x] Self-checking regression: riscv-tests, ISS trace comparison, CI
-- [x] RV32M extension (single-cycle multiply, iterative divide)
+- [x] RV32M extension (single-cycle multiply, early-terminating iterative divide)
 - [ ] FPGA-ready memories (synchronous block RAM), UART boot loader, board bring-up
 - [ ] Xpai ML instructions and accelerator
 
@@ -211,6 +211,12 @@ Two rules for writing tests that compare cleanly: self-modifying code must execu
 - J. Winans, *RISC-V Assembly Language Programming* (`documents/rvalp.pdf`), and John's Basement RISC-V lecture series (YouTube)
 - R. Baruch, *LMARV-1 reboot* video series
 - [rvcodec.js](https://luplab.gitlab.io/rvcodecjs/), a RISC-V instruction encoder/decoder
+- Divider early termination and fast paths (`rtl/muldiv.v`) follow published designs:
+  - [CVA6](https://github.com/openhwgroup/cva6) `serdiv` (OpenHW Group): leading-zero alignment of the operands, early exit, one-cycle divide by zero
+  - [CV32E40P user manual](https://docs.openhwgroup.org/projects/cv32e40p-user-manual/) (OpenHW Group): divide latency set by the divisor's leading zeros
+  - [Rocket Chip](https://github.com/chipsalliance/rocket-chip) `MulDiv` (`divEarlyOut`) and [VexRiscv](https://github.com/SpinalHDL/VexRiscv) `MulDivIterativePlugin`: early-out and unrolled iterative dividers
+  - E. Matthews, A. Lu, Z. Fang and L. Shannon, "Rethinking Integer Divider Design for FPGA-based Soft-Processors", FCCM 2019 (the Quick-Div divider)
+  - M. Angioli et al., "Design, Implementation and Evaluation of a New Variable Latency Integer Division Scheme", *IEEE Transactions on Computers*, 2024
 - Related open-source cores used for reference:
   - [merldsu/RISCV_Pipeline_Core](https://github.com/merldsu/RISCV_Pipeline_Core)
   - [Moo-osama/RISCV-verilog](https://github.com/Moo-osama/RISCV-verilog)

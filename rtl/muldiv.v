@@ -5,22 +5,61 @@
 // 66-bit product; the low or high word is selected. On an FPGA this maps to
 // DSP blocks.
 //
-// Divide (div, divu, rem, remu): radix-2 restoring division, one quotient bit
-// per cycle on the operands' magnitudes, signs fixed at the end. A divide
-// stays in EX for 34 cycles:
-//   cycle 0       load the operands (state IDLE -> RUN)
-//   cycles 1-32   one iteration each
-//   cycle 33      result ready (state DONE), the divide leaves EX
+// Divide (div, divu, rem, remu): radix-2 restoring division on the operands'
+// magnitudes, one quotient bit per cycle, signs fixed at the end.
+//
+// With DIV_FAST = 1 (default) the divider skips work that cannot change the
+// result:
+//   * Fast paths, finished in the same cycle (no stall):
+//       divisor 0          -> quotient all ones, remainder = dividend
+//       |dividend| < |divisor| (includes dividend 0)
+//                          -> quotient 0, remainder = dividend
+//       |divisor| = 1      -> quotient = +/-dividend, remainder 0
+//                             (div/rem by +/-1, divu/remu by 1; covers the
+//                             -2^31 / -1 overflow case)
+//   * Early termination: the quotient has at most
+//       k = clz(|divisor|) - clz(|dividend|) + 1
+//     significant bits. The dividend is pre-shifted so only those k bits
+//     are left to process, and the divider runs k iterations instead of 32.
+//     The bits above the window are already smaller than the divisor, so
+//     they form the starting partial remainder. Results are identical to
+//     the full 32-iteration loop.
+//   A slow-path divide stays in EX for k + 2 cycles (load, k iterations,
+//   done): 3 to 33 cycles, depending on the operand values.
+//
+// With DIV_FAST = 0 every divide takes a fixed 34 cycles (k = 32, no fast
+// paths). Use this for constant-time code (the variable latency leaks
+// information about the operands) or to save area: the leading-zero
+// counters, pre-shifter and fast-path logic are then removed by synthesis.
+//
+// Timing note (DIV_FAST = 1): busy now depends on the forwarded operand
+// values (negate, then 32-bit compare), and the pre-shift adds a path
+// negate -> clz -> subtract -> 64-bit shifter into the divider registers.
+// Both are combinational in EX; if they limit Fmax, register the operands
+// first (one extra cycle per divide).
+//
 // busy is high while the divide in EX is not finished; the hazard unit uses
 // it to stall IF, ID and EX. abort resets the divider when the instruction in
 // EX is flushed (a trap on an older instruction).
 //
-// Spec-defined edge cases come out of the algorithm directly:
-//   x / 0      -> quotient all ones, remainder x (no sign fix-up for /0)
-//   -2^31 / -1 -> quotient -2^31, remainder 0
+// Credits / prior art for the early-termination scheme:
+//   * CVA6 serdiv (OpenHW Group, core/serdiv.sv): leading-zero-count based
+//     operand alignment and early exit, with a one-cycle divide-by-zero path.
+//   * CV32E40P user manual (OpenHW Group): divide latency 3..35 cycles set by
+//     the leading zeros of the divisor.
+//   * Rocket MulDiv (divEarlyOut) and VexRiscv MulDivIterativePlugin: early
+//     out and unrolling options for iterative dividers.
+//   * E. Matthews, A. Lu, Z. Fang, L. Shannon, "Rethinking Integer Divider
+//     Design for FPGA-based Soft-Processors", FCCM 2019 (the Quick-Div
+//     divider: common-case divides in a few cycles).
+//   * M. Angioli et al., "Design, Implementation and Evaluation of a New
+//     Variable Latency Integer Division Scheme", IEEE Transactions on
+//     Computers, 2024.
 `default_nettype none
 
-module muldiv (
+module muldiv #(
+    parameter DIV_FAST = 1          // 1: fast paths + early termination, 0: fixed 34 cycles
+) (
     input  wire        clk,
     input  wire        rst,
     input  wire        valid,       // a valid M-extension instruction is in EX
@@ -59,6 +98,48 @@ module muldiv (
     wire [31:0] aAbs = aNeg ? (~a + 32'd1) : a;
     wire [31:0] bAbs = bNeg ? (~b + 32'd1) : b;
 
+    // the quotient is negative when the signs differ, except for division
+    // by zero (the result is then all ones); the remainder takes the
+    // dividend's sign
+    wire        negQIn = (aNeg ^ bNeg) && (b != 32'd0);
+    wire        negRIn = aNeg;
+
+    // ---- fast paths and early-termination setup (only when DIV_FAST)
+    function [5:0] clz32;            // leading zeros, 32 for zero
+        input [31:0] x;
+        integer i;
+        reg found;
+        begin
+            clz32 = 6'd32;
+            found = 1'b0;
+            for (i = 31; i >= 0; i = i - 1)
+                if (!found && x[i]) begin
+                    clz32 = 6'd31 - i[5:0];
+                    found = 1'b1;
+                end
+        end
+    endfunction
+
+    wire        divZero  = (bAbs == 32'd0);
+    wire        divSmall = (aAbs < bAbs);          // also dividend 0
+    wire        divOne   = (bAbs == 32'd1);
+    wire        fast     = (DIV_FAST != 0) && (divZero || divSmall || divOne);
+
+    wire [31:0] fastQuo  = divZero ? 32'hFFFF_FFFF : (divSmall ? 32'd0 : aAbs);
+    wire [31:0] fastRem  = divOne  ? 32'd0         : aAbs;
+    wire [31:0] fastQOut = negQIn ? (~fastQuo + 32'd1) : fastQuo;
+    wire [31:0] fastROut = negRIn ? (~fastRem + 32'd1) : fastRem;
+    wire [31:0] fastResult = wantRem ? fastROut : fastQOut;
+
+    // iteration count k = clz(|b|) - clz(|a|) + 1; on the slow path
+    // |a| >= |b| >= 2, so 1 <= k <= 31. Without DIV_FAST, k = 32.
+    wire [5:0]  clzA  = clz32(aAbs);
+    wire [5:0]  clzB  = clz32(bAbs);
+    wire [5:0]  iters = (DIV_FAST != 0) ? (clzB - clzA + 6'd1) : 6'd32;
+    // pre-shift: {rem, quo} = |a| << (32 - k), so the k dividend bits that
+    // can produce quotient bits are at the top of quo
+    wire [63:0] aAligned = {32'd0, aAbs} << (6'd32 - iters);
+
     // one restoring-division step: shift {rem, quo} left, try to subtract
     wire [32:0] remShift = {rem, quo[31]};
     wire [33:0] trial    = {1'b0, remShift} - {2'b00, divisor};
@@ -69,15 +150,13 @@ module muldiv (
             state <= IDLE;
         end else begin
             case (state)
-                IDLE: if (valid && isDiv) begin
-                    quo     <= aAbs;
-                    rem     <= 32'd0;
+                IDLE: if (valid && isDiv && !fast) begin
+                    quo     <= aAligned[31:0];
+                    rem     <= aAligned[63:32];
                     divisor <= bAbs;
-                    count   <= 6'd32;
-                    // the quotient is negative when the signs differ, except
-                    // for division by zero (the result is then all ones)
-                    negQ    <= (aNeg ^ bNeg) && (b != 32'd0);
-                    negR    <= aNeg;
+                    count   <= iters;
+                    negQ    <= negQIn;
+                    negR    <= negRIn;
                     remSel  <= wantRem;
                     state   <= RUN;
                 end
@@ -102,8 +181,11 @@ module muldiv (
     wire [31:0] remOut    = negR ? (~rem + 32'd1) : rem;
     wire [31:0] divResult = remSel ? remOut : quoOut;
 
-    assign result = isDiv ? divResult : mulResult;
-    assign busy   = valid && isDiv && (state != DONE);
+    // a fast-path divide finishes in IDLE, with its result taken directly
+    // from the operands
+    assign result = !isDiv                             ? mulResult :
+                    ((DIV_FAST != 0) && (state == IDLE)) ? fastResult : divResult;
+    assign busy   = valid && isDiv && ((state == IDLE) ? !fast : (state != DONE));
 endmodule
 
 `default_nettype wire

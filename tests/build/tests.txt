@@ -62,6 +62,8 @@ rv32mi-p-sh-misaligned
 rv32mi-p-shamt
 rv32mi-p-sw-misaligned
 rv32mi-p-zicntr
+custom-divfast
+custom-divfast_traps
 custom-hazards
 custom-interrupts
 custom-muldiv
