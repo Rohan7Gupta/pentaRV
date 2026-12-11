@@ -48,6 +48,8 @@ The design is checked against an executable reference model. Every test produces
 
 ![PentaRV 5-stage RV32IM datapath](docs/datapath.svg)
 
+Detailed version with every signal named: [`docs/datapath-detailed.svg`](docs/datapath-detailed.svg)
+
 
 ### Original datapath (v1, RV32I)
 
