@@ -27,7 +27,7 @@ else
   done
 fi
 [ -n "${CC:-}" ] || { echo "no RISC-V toolchain found (clang + lld + llvm-objcopy/objdump, or riscv*-elf-gcc)"; exit 1; }
-FLAGS=(-march=rv32i_zicsr_zifencei -mabi=ilp32 -mno-relax -nostdlib -static -T "$LINK")
+FLAGS=(-march=rv32im_zicsr_zifencei -mabi=ilp32 -mno-relax -nostdlib -static -T "$LINK")
 
 # Tests that need features PentaRV deliberately does not implement:
 #   breakpoint (debug triggers), pmpaddr (PMP),
@@ -48,7 +48,7 @@ build() {   # build <name> <source> <include dirs...>
 }
 
 list=()
-for suite in rv32ui rv32mi; do
+for suite in rv32ui rv32um rv32mi; do
   for f in "$RT"/isa/$suite/*.S; do
     name=$suite-p-$(basename "$f" .S)
     case " $SKIP " in *" $name "*) continue ;; esac

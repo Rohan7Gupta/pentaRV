@@ -25,5 +25,6 @@ editing `main.c` (needs `clang`, `lld` and `llvm`):
 sw/demo/build.sh
 ```
 
-Programs run bare-metal: no C library, no multiply/divide instructions yet
-(RV32I only), stack below 0x3F000, and the result reported through `tohost`.
+Programs run bare-metal: no C library, RV32IM (so `*`, `/` and `%` compile to
+hardware instructions), stack below 0x3F000, and the result reported through
+`tohost`.

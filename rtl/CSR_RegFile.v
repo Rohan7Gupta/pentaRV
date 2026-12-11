@@ -47,7 +47,7 @@ module CSR_RegFile (
                MVENDORID = 12'hF11, MARCHID  = 12'hF12, MIMPID  = 12'hF13,
                MHARTID   = 12'hF14, MSTATUSH = 12'h310, MCONFIGPTR = 12'hF15;
 
-    localparam [31:0] MISA_VALUE = 32'h4000_0100;   // RV32I
+    localparam [31:0] MISA_VALUE = 32'h4000_1100;   // RV32IM
 
     // ------------------------------------------------------------ state
     reg        mstatus_mie, mstatus_mpie;

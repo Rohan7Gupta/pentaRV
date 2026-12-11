@@ -7,6 +7,7 @@ module decode (
     input  wire        clk,
     input  wire        rst,
     input  wire        flushE,          // insert a bubble into ID/EX
+    input  wire        stallE,          // hold ID/EX (divide in progress)
 
     // from IF/ID
     input  wire        validD,
@@ -43,7 +44,8 @@ module decode (
     output reg  [3:0]  ALUopE,
     output reg  [1:0]  SrcASelE,
     output reg  [1:0]  SrcBSelE,
-    output reg  [2:0]  strCtrlE,        // funct3: load/store width, CSR op
+    output reg  [2:0]  strCtrlE,        // funct3: load/store width, CSR op, M op
+    output reg         IsMulDivE,
     output reg         IsCsrE,
     output reg         CsrWriteE,
     output reg         IsMretE,
@@ -57,6 +59,7 @@ module decode (
     wire [1:0]  SrcASelD, SrcBSelD;
     wire [2:0]  immSelD;
     wire        ctlUsesRs1D, ctlUsesRs2D;
+    wire        IsMulDivD;
     wire        IsCsrD, CsrWriteD, IsMretD, IsFenceID, IsEcallD, IsEbreakD, IllegalD;
 
     Control control (
@@ -72,6 +75,7 @@ module decode (
         .immSelD   (immSelD),
         .usesRs1D  (ctlUsesRs1D),
         .usesRs2D  (ctlUsesRs2D),
+        .IsMulDivD (IsMulDivD),
         .IsCsrD    (IsCsrD),
         .CsrWriteD (CsrWriteD),
         .IsMretD   (IsMretD),
@@ -119,7 +123,7 @@ module decode (
     assign usesRs1D = okD && ctlUsesRs1D;
     assign usesRs2D = okD && ctlUsesRs2D;
 
-    // ID/EX pipeline register
+    // ID/EX pipeline register (flush wins over stall)
     always @(posedge clk) begin
         if (rst || flushE) begin
             validE    <= 1'b0;
@@ -140,6 +144,7 @@ module decode (
             SrcASelE  <= `SRCA_RS1;
             SrcBSelE  <= `SRCB_RS2;
             strCtrlE  <= 3'b000;
+            IsMulDivE <= 1'b0;
             IsCsrE    <= 1'b0;
             CsrWriteE <= 1'b0;
             IsMretE   <= 1'b0;
@@ -147,7 +152,7 @@ module decode (
             excE      <= 1'b0;
             causeE    <= 5'd0;
             tvalE     <= 32'd0;
-        end else begin
+        end else if (!stallE) begin
             validE    <= validD;
             PCE       <= PCD;
             instrE    <= instrD;
@@ -166,6 +171,7 @@ module decode (
             SrcASelE  <= SrcASelD;
             SrcBSelE  <= SrcBSelD;
             strCtrlE  <= instrD[14:12];
+            IsMulDivE <= okD && IsMulDivD;
             IsCsrE    <= okD && IsCsrD;
             CsrWriteE <= okD && CsrWriteD;
             IsMretE   <= okD && IsMretD;

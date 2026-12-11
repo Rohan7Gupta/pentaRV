@@ -1,4 +1,4 @@
-// PentaRV core: 5-stage in-order RV32I + Zicsr + Zifencei, machine mode.
+// PentaRV core: 5-stage in-order RV32IM + Zicsr + Zifencei, machine mode.
 //
 //   fetch -> decode -> execute -> memory -> writeback
 //
@@ -35,7 +35,7 @@ module processor (
 );
     // ------------------------------------------------------------------ wires
     // hazard control
-    wire        stallF, stallD, flushD, flushE, flushM;
+    wire        stallF, stallD, stallE, flushD, flushE, flushM;
     wire [1:0]  ForwardAE, ForwardBE;
 
     // fetch -> decode
@@ -52,6 +52,7 @@ module processor (
     wire [3:0]  ALUopE;
     wire [1:0]  SrcASelE, SrcBSelE;
     wire [2:0]  strCtrlE;
+    wire        IsMulDivE, mulDivBusyE;
     wire        IsCsrE, CsrWriteE, IsMretE, IsFenceIE, excE;
     wire [4:0]  causeE;
     wire [31:0] tvalE;
@@ -110,6 +111,7 @@ module processor (
         .clk         (clk),
         .rst         (rst),
         .flushE      (flushE),
+        .stallE      (stallE),
         .validD      (validD),
         .instrD      (instrD),
         .PCD         (PCD),
@@ -139,6 +141,7 @@ module processor (
         .SrcASelE    (SrcASelE),
         .SrcBSelE    (SrcBSelE),
         .strCtrlE    (strCtrlE),
+        .IsMulDivE   (IsMulDivE),
         .IsCsrE      (IsCsrE),
         .CsrWriteE   (CsrWriteE),
         .IsMretE     (IsMretE),
@@ -151,6 +154,7 @@ module processor (
     execute execute_unit (
         .clk       (clk),
         .rst       (rst),
+        .flushE    (flushE),
         .flushM    (flushM),
         .validE    (validE),
         .PCE       (PCE),
@@ -168,6 +172,7 @@ module processor (
         .SrcASelE  (SrcASelE),
         .SrcBSelE  (SrcBSelE),
         .strCtrlE  (strCtrlE),
+        .IsMulDivE (IsMulDivE),
         .IsCsrE    (IsCsrE),
         .CsrWriteE (CsrWriteE),
         .IsMretE   (IsMretE),
@@ -178,6 +183,7 @@ module processor (
         .ForwardAE (ForwardAE),
         .ForwardBE (ForwardBE),
         .resultW   (resultW),
+        .mulDivBusyE (mulDivBusyE),
         .PCsrcE    (PCsrcE),
         .PCtargetE (PCtargetE),
         .validM    (validM),
@@ -308,6 +314,7 @@ module processor (
         .RegWriteE (RegWriteE),
         .lateE     (MemtoRegE || IsCsrE),
         .PCsrcE    (PCsrcE),
+        .mulDivBusyE (mulDivBusyE),
         .rdM       (rdM),
         .RegWriteM (RegWriteM),
         .redirectM (redirectM),
@@ -317,6 +324,7 @@ module processor (
         .ForwardBE (ForwardBE),
         .stallF    (stallF),
         .stallD    (stallD),
+        .stallE    (stallE),
         .flushD    (flushD),
         .flushE    (flushE),
         .flushM    (flushM)

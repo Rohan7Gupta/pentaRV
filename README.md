@@ -1,13 +1,13 @@
 # PentaRV
 
-**A 5-stage pipelined RISC-V processor core in Verilog (RV32I + Zicsr + Zifencei, machine mode)**
+**A 5-stage pipelined RISC-V processor core in Verilog (RV32IM + Zicsr + Zifencei, machine mode)**
 
 ![Language](https://img.shields.io/badge/HDL-Verilog--2005-blue)
-![ISA](https://img.shields.io/badge/ISA-RV32I__Zicsr__Zifencei-orange)
+![ISA](https://img.shields.io/badge/ISA-RV32IM__Zicsr__Zifencei-orange)
 ![Simulator](https://img.shields.io/badge/sim-Icarus%20Verilog-lightgrey)
 ![License](https://img.shields.io/badge/license-Apache--2.0-green)
 
-PentaRV is a single-issue, in-order, 5-stage pipelined implementation of the RISC-V base integer ISA with machine-mode privileged support: precise exceptions, CSR instructions, `mret`, and timer, software and external interrupts. The microarchitecture follows the classic Harris & Harris pipeline, adapted from MIPS to RISC-V.
+PentaRV is a single-issue, in-order, 5-stage pipelined implementation of the RISC-V base integer ISA and the M (multiply/divide) extension, with machine-mode privileged support: precise exceptions, CSR instructions, `mret`, and timer, software and external interrupts. The microarchitecture follows the classic Harris & Harris pipeline, adapted from MIPS to RISC-V.
 
 The design is checked against an executable reference model. Every test produces a commit log from the RTL, and each line must match the log of a Python instruction-set simulator that implements the same architecture.
 
@@ -31,7 +31,8 @@ The design is checked against an executable reference model. Every test produces
 
 ## Features
 
-- **ISA:** RV32I, Zicsr, Zifencei; machine mode only
+- **ISA:** RV32I, M (multiply/divide), Zicsr, Zifencei; machine mode only
+- **Multiply/divide:** single-cycle multiplier (all four variants from one 33×33 multiply); 34-cycle iterative divider that stalls EX. An interrupt that arrives during a divide is taken when the divide reaches MEM: the divide is discarded and runs again after `mret`, so interrupt latency can grow by up to about 34 cycles.
 - **Pipeline:** IF, ID, EX, MEM, WB, with a valid bit per stage
 - **Hazards:**
   - Full forwarding from EX/MEM and MEM/WB into EX
@@ -52,10 +53,10 @@ The design is checked against an executable reference model. Every test produces
 |-------|-----------|----------------|
 | **IF** | `fetch.v`, `PC_module.v` | PC register; next PC from PC+4, a branch/jump target (EX), or a trap vector / `mepc` (MEM); IF/ID register |
 | **ID** | `decode.v`, `Control.v`, `immGen.v`, `RegFile.v` | Decode and legality check, immediates, register read; illegal instruction, `ecall` and `ebreak` exceptions; ID/EX register |
-| **EX** | `execute.v`, `alu.v` | Forwarding muxes, ALU (which also evaluates branch conditions), jump targets, misaligned-target exception; EX/MEM register |
+| **EX** | `execute.v`, `alu.v`, `muldiv.v` | Forwarding muxes, ALU (which also evaluates branch conditions), multiply/divide, jump targets, misaligned-target exception; EX/MEM register |
 | **MEM** | `memory.v`, `CSR_RegFile.v`, `processor.v` | Store byte lanes and masks, load/store exceptions, CSR read/write, trap entry, `mret`, interrupts (the commit point); MEM/WB register |
 | **WB** | `writeback.v` | Load alignment and sign extension, result select |
-| — | `hazard.v` | Forwarding control, load-use stall, flushes |
+| — | `hazard.v` | Forwarding control, load-use stall, divide stall, flushes |
 | — | `processor.v` | Wires the stages together; commit and trap logic |
 | — | `pentarv_soc.v`, `MEM.v`, `clint.v` | System: memory, timer, address decoding |
 
@@ -97,7 +98,7 @@ pentaRV/
 │   ├── processor.v          core top: stages, commit and trap logic
 │   ├── fetch.v  PC_module.v                       IF
 │   ├── decode.v  Control.v  immGen.v  RegFile.v   ID
-│   ├── execute.v  alu.v                           EX
+│   ├── execute.v  alu.v  muldiv.v                 EX
 │   ├── memory.v  CSR_RegFile.v                    MEM
 │   ├── writeback.v                                WB
 │   ├── hazard.v             forwarding, stalls, flushes
@@ -107,7 +108,7 @@ pentaRV/
 ├── tb/tb_top.v              testbench: loads a program, writes the commit log
 ├── sim/Makefile             build, run, compare, regress, lint
 ├── tests/
-│   ├── custom/              PentaRV-specific tests (CSRs, interrupts, hazards, random)
+│   ├── custom/              PentaRV-specific tests (CSRs, interrupts, hazards, multiply/divide, random)
 │   ├── env/link.ld          link script for the memory map
 │   └── build/               prebuilt programs (.hex), disassembly, reference logs
 ├── tools/
@@ -167,10 +168,11 @@ tools/build_tests.sh
 
 | Layer | What it checks |
 |-------|----------------|
-| `tools/iss.py` | Executable specification of the architecture: RV32I, Zicsr, the CSR set, trap and interrupt rules, the memory map |
+| `tools/iss.py` | Executable specification of the architecture: RV32IM, Zicsr, the CSR set, trap and interrupt rules, the memory map |
 | riscv-tests `rv32ui` (42 tests) | Every user-level instruction, including forwarding and load-use cases |
+| riscv-tests `rv32um` (8 tests) | Every multiply, divide and remainder instruction, including division by zero and overflow |
 | riscv-tests `rv32mi` (14 tests) | Illegal instructions, misaligned accesses and fetches, `ecall`/`ebreak`, CSR access, counters |
-| `tests/custom` | `mscratch` read/modify/write, read-only and missing CSRs, software and timer interrupts in direct and vectored mode, hazards on load and CSR results, `minstret` and `mcountinhibit`, random programs |
+| `tests/custom` (11 tests) | `mscratch` read/modify/write, read-only and missing CSRs, software and timer interrupts in direct and vectored mode, hazards on load and CSR results, `minstret` and `mcountinhibit`; multiply/divide in the pipeline (forwarding, divide after a load, back-to-back divides, a trap cancelling a divide, an interrupt during a divide, divides around branches, `fence.i` and `mret`); random programs with and without RV32M |
 | `tools/tracediff.py` | Every committed instruction (PC, instruction, register write, memory access) and every trap must match the ISS exactly. Timing-dependent reads (`mcycle`, `time`, `mtime`) are not compared. |
 
 Not run, because PentaRV deliberately omits the feature: `rv32mi-breakpoint` (debug triggers), `rv32mi-pmpaddr` (PMP) and `rv32ui-ma_data` (misaligned accesses in hardware; PentaRV traps instead).
@@ -182,12 +184,12 @@ Two rules for writing tests that compare cleanly: self-modifying code must execu
 | Area | Status |
 |------|--------|
 | RV32I, Zicsr, Zifencei | ✅ |
+| RV32M (multiply/divide) | ✅ |
 | Forwarding, load-use stall, branch flush | ✅ |
 | Precise exceptions, `ecall`, `ebreak`, `mret` | ✅ |
 | Timer and software interrupts; vectored `mtvec` | ✅ |
 | External interrupt input (`irq_external`) | ✅ implemented, not yet exercised by a test (the testbench ties it low) |
 | Counters (`mcycle`, `minstret`, `time`, `mcountinhibit`); `mstatush`, `mconfigptr` and HPM counters read as zero | ✅ |
-| RV32M (multiply/divide) | 🚧 Next |
 | FPGA version (synchronous block RAM, UART, boot loader) | 🚧 Planned |
 | Xpai ML extension | 🚧 Planned |
 
@@ -196,7 +198,7 @@ Two rules for writing tests that compare cleanly: self-modifying code must execu
 - [x] Load-use stall and single-driver hazard/flush logic
 - [x] Precise traps, Zicsr, `mret`, interrupts, counters
 - [x] Self-checking regression: riscv-tests, ISS trace comparison, CI
-- [ ] RV32M extension (single-cycle multiply, iterative divide)
+- [x] RV32M extension (single-cycle multiply, iterative divide)
 - [ ] FPGA-ready memories (synchronous block RAM), UART boot loader, board bring-up
 - [ ] Xpai ML instructions and accelerator
 

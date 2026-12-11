@@ -3,7 +3,7 @@
 set -e
 cd "$(dirname "$0")"
 ROOT=../..
-clang --target=riscv32-unknown-elf -march=rv32i -mabi=ilp32 -O1 -ffreestanding -fno-builtin \
+clang --target=riscv32-unknown-elf -march=rv32im -mabi=ilp32 -O1 -ffreestanding -fno-builtin \
       -nostdlib -static -fuse-ld=lld -mno-relax -T $ROOT/tests/env/link.ld \
       start.S main.c -o demo.elf
 llvm-objcopy -O binary demo.elf demo.bin

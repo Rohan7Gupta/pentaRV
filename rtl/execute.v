@@ -6,6 +6,7 @@
 module execute (
     input  wire        clk,
     input  wire        rst,
+    input  wire        flushE,          // the instruction in EX is being flushed
     input  wire        flushM,          // insert a bubble into EX/MEM
 
     // from ID/EX
@@ -25,6 +26,7 @@ module execute (
     input  wire [1:0]  SrcASelE,
     input  wire [1:0]  SrcBSelE,
     input  wire [2:0]  strCtrlE,
+    input  wire        IsMulDivE,
     input  wire        IsCsrE,
     input  wire        CsrWriteE,
     input  wire        IsMretE,
@@ -37,6 +39,9 @@ module execute (
     input  wire [1:0]  ForwardAE,
     input  wire [1:0]  ForwardBE,
     input  wire [31:0] resultW,
+
+    // divide in progress: stall IF, ID, EX
+    output wire        mulDivBusyE,
 
     // redirect to IF
     output wire        PCsrcE,
@@ -80,6 +85,20 @@ module execute (
         .branch (branchE)
     );
 
+    // RV32M: multiply in one cycle, divide over 34 cycles (busy stalls EX)
+    wire [31:0] mulDivOutE;
+    muldiv mdu (
+        .clk    (clk),
+        .rst    (rst),
+        .valid  (validE && IsMulDivE),
+        .abort  (flushE),
+        .op     (strCtrlE),
+        .a      (r1),
+        .b      (r2),
+        .result (mulDivOutE),
+        .busy   (mulDivBusyE)
+    );
+
     // branch / jump target: PC + imm, or (rs1 + imm) with bit 0 cleared for jalr
     wire [31:0] pc         = JALRE ? r1 : PCE;
     wire [31:0] PCplusImmE = pc + immE;
@@ -121,7 +140,7 @@ module execute (
             PCM       <= PCE;
             instrM    <= instrE;
             rdM       <= rdE;
-            ALUoutM   <= ALUoutE;
+            ALUoutM   <= IsMulDivE ? mulDivOutE : ALUoutE;
             r2M       <= r2;
             RegWriteM <= RegWriteE;
             MemtoRegM <= MemtoRegE;

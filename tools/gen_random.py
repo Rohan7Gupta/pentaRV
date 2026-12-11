@@ -1,7 +1,11 @@
 #!/usr/bin/env python3
 """Generate a random self-checking-by-comparison test program.
 
-    gen_random.py SEED N_INSNS > tests/custom/random_SEED.S
+    gen_random.py SEED N_INSNS [--m] > tests/custom/random_SEED.S
+
+--m also mixes in RV32M multiplies, divides and remainders. Division by
+zero comes up often; the -2^31 / -1 overflow practically never does (it is
+covered by rv32um and tests/custom/muldiv_cancel.S).
 
 The program is a dense mix of dependent ALU operations, loads and stores into
 a scratch buffer, short forward branches and jumps, and mscratch CSR accesses,
@@ -19,10 +23,12 @@ SH = ["slli", "srli", "srai"]
 LD = [("lw", 4), ("lh", 2), ("lhu", 2), ("lb", 1), ("lbu", 1)]
 ST = [("sw", 4), ("sh", 2), ("sb", 1)]
 BR = ["beq", "bne", "blt", "bge", "bltu", "bgeu"]
+MD = ["mul", "mulh", "mulhsu", "mulhu", "div", "divu", "rem", "remu"]
 
 
 def main():
     seed, n = int(sys.argv[1]), int(sys.argv[2])
+    use_m = "--m" in sys.argv[3:]
     rnd = random.Random(seed)
     r = lambda: rnd.choice(POOL)
     out = ['#include "riscv_test.h"', '#include "test_macros.h"', "",
@@ -36,6 +42,9 @@ def main():
             out.append("L%d:" % p[1])
         pending = [(c - 1, l) for c, l in pending if c > 0]
         k = rnd.random()
+        if use_m and rnd.random() < 0.15:
+            out.append("  %s %s, %s, %s" % (rnd.choice(MD), r(), r(), r()))
+            continue
         if k < 0.30:
             out.append("  %s %s, %s, %s" % (rnd.choice(RR), r(), r(), r()))
         elif k < 0.45:
