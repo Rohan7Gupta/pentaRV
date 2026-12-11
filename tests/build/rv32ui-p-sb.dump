@@ -1,0 +1,461 @@
+
+rv32ui-p-sb.elf:	file format elf32-littleriscv
+
+Disassembly of section .text.init:
+
+00000000 <_start>:
+       0: 6f 00 40 05  	j	0x54 <reset_vector>
+
+00000004 <trap_vector>:
+       4: 73 2f 20 34  	csrr	t5, mcause
+       8: 93 0f 80 00  	li	t6, 0x8
+       c: 63 0a ff 03  	beq	t5, t6, 0x40 <write_tohost>
+      10: 93 0f 90 00  	li	t6, 0x9
+      14: 63 06 ff 03  	beq	t5, t6, 0x40 <write_tohost>
+      18: 93 0f b0 00  	li	t6, 0xb
+      1c: 63 02 ff 03  	beq	t5, t6, 0x40 <write_tohost>
+      20: 17 0f 00 00  	auipc	t5, 0x0
+      24: 13 0f 0f fe  	addi	t5, t5, -0x20
+      28: 63 04 0f 00  	beqz	t5, 0x30 <trap_vector+0x2c>
+      2c: 67 00 0f 00  	jr	t5
+      30: 73 2f 20 34  	csrr	t5, mcause
+      34: 63 54 0f 00  	bgez	t5, 0x3c <other_exception>
+      38: 6f 00 40 00  	j	0x3c <other_exception>
+
+0000003c <other_exception>:
+      3c: 93 e1 91 53  	ori	gp, gp, 0x539
+
+00000040 <write_tohost>:
+      40: 17 ff 03 00  	auipc	t5, 0x3f
+      44: 23 20 3f fc  	sw	gp, -0x40(t5)
+      48: 17 ff 03 00  	auipc	t5, 0x3f
+      4c: 23 2e 0f fa  	sw	zero, -0x44(t5)
+      50: 6f f0 1f ff  	j	0x40 <write_tohost>
+
+00000054 <reset_vector>:
+      54: 93 00 00 00  	li	ra, 0x0
+      58: 13 01 00 00  	li	sp, 0x0
+      5c: 93 01 00 00  	li	gp, 0x0
+      60: 13 02 00 00  	li	tp, 0x0
+      64: 93 02 00 00  	li	t0, 0x0
+      68: 13 03 00 00  	li	t1, 0x0
+      6c: 93 03 00 00  	li	t2, 0x0
+      70: 13 04 00 00  	li	s0, 0x0
+      74: 93 04 00 00  	li	s1, 0x0
+      78: 13 05 00 00  	li	a0, 0x0
+      7c: 93 05 00 00  	li	a1, 0x0
+      80: 13 06 00 00  	li	a2, 0x0
+      84: 93 06 00 00  	li	a3, 0x0
+      88: 13 07 00 00  	li	a4, 0x0
+      8c: 93 07 00 00  	li	a5, 0x0
+      90: 13 08 00 00  	li	a6, 0x0
+      94: 93 08 00 00  	li	a7, 0x0
+      98: 13 09 00 00  	li	s2, 0x0
+      9c: 93 09 00 00  	li	s3, 0x0
+      a0: 13 0a 00 00  	li	s4, 0x0
+      a4: 93 0a 00 00  	li	s5, 0x0
+      a8: 13 0b 00 00  	li	s6, 0x0
+      ac: 93 0b 00 00  	li	s7, 0x0
+      b0: 13 0c 00 00  	li	s8, 0x0
+      b4: 93 0c 00 00  	li	s9, 0x0
+      b8: 13 0d 00 00  	li	s10, 0x0
+      bc: 93 0d 00 00  	li	s11, 0x0
+      c0: 13 0e 00 00  	li	t3, 0x0
+      c4: 93 0e 00 00  	li	t4, 0x0
+      c8: 13 0f 00 00  	li	t5, 0x0
+      cc: 93 0f 00 00  	li	t6, 0x0
+      d0: 73 25 40 f1  	csrr	a0, mhartid
+      d4: 63 10 05 00  	bnez	a0, 0xd4 <reset_vector+0x80>
+      d8: 97 02 00 00  	auipc	t0, 0x0
+      dc: 93 82 02 01  	addi	t0, t0, 0x10
+      e0: 73 90 52 30  	csrw	mtvec, t0
+      e4: 73 50 44 74  	csrwi	0x744, 0x8
+      e8: 97 02 00 00  	auipc	t0, 0x0
+      ec: 93 82 02 01  	addi	t0, t0, 0x10
+      f0: 73 90 52 30  	csrw	mtvec, t0
+      f4: 73 50 00 18  	csrwi	satp, 0x0
+      f8: 97 02 00 00  	auipc	t0, 0x0
+      fc: 93 82 02 02  	addi	t0, t0, 0x20
+     100: 73 90 52 30  	csrw	mtvec, t0
+     104: b7 02 00 80  	lui	t0, 0x80000
+     108: 93 82 f2 ff  	addi	t0, t0, -0x1
+     10c: 73 90 02 3b  	csrw	pmpaddr0, t0
+     110: 93 02 f0 01  	li	t0, 0x1f
+     114: 73 90 02 3a  	csrw	pmpcfg0, t0
+     118: 73 50 40 30  	csrwi	mie, 0x0
+     11c: 97 02 00 00  	auipc	t0, 0x0
+     120: 93 82 42 01  	addi	t0, t0, 0x14
+     124: 73 90 52 30  	csrw	mtvec, t0
+     128: 73 50 20 30  	csrwi	medeleg, 0x0
+     12c: 73 50 30 30  	csrwi	mideleg, 0x0
+     130: 93 01 00 00  	li	gp, 0x0
+     134: 97 02 00 00  	auipc	t0, 0x0
+     138: 93 82 02 ed  	addi	t0, t0, -0x130
+     13c: 73 90 52 30  	csrw	mtvec, t0
+     140: 13 05 10 00  	li	a0, 0x1
+     144: 13 15 f5 01  	slli	a0, a0, 0x1f
+     148: 63 4c 05 00  	bltz	a0, 0x160 <reset_vector+0x10c>
+     14c: 0f 00 f0 0f  	fence
+     150: 93 01 10 00  	li	gp, 0x1
+     154: 93 08 d0 05  	li	a7, 0x5d
+     158: 13 05 00 00  	li	a0, 0x0
+     15c: 73 00 00 00  	ecall
+     160: 97 02 00 00  	auipc	t0, 0x0
+     164: 93 82 02 ea  	addi	t0, t0, -0x160
+     168: 63 8a 02 00  	beqz	t0, 0x17c <reset_vector+0x128>
+     16c: 73 90 52 10  	csrw	stvec, t0
+     170: b7 b2 00 00  	lui	t0, 0xb
+     174: 93 82 92 10  	addi	t0, t0, 0x109
+     178: 73 90 22 30  	csrw	medeleg, t0
+     17c: 73 50 00 30  	csrwi	mstatus, 0x0
+     180: 97 02 00 00  	auipc	t0, 0x0
+     184: 93 82 42 01  	addi	t0, t0, 0x14
+     188: 73 90 12 34  	csrw	mepc, t0
+     18c: 73 25 40 f1  	csrr	a0, mhartid
+     190: 73 00 20 30  	mret
+
+00000194 <test_2>:
+     194: 93 01 20 00  	li	gp, 0x2
+     198: 17 01 00 00  	auipc	sp, 0x0
+     19c: 13 01 81 56  	addi	sp, sp, 0x568
+     1a0: 93 00 a0 fa  	li	ra, -0x56
+     1a4: 97 07 00 00  	auipc	a5, 0x0
+     1a8: 93 87 47 01  	addi	a5, a5, 0x14
+     1ac: 23 00 11 00  	sb	ra, 0x0(sp)
+     1b0: 03 07 01 00  	lb	a4, 0x0(sp)
+     1b4: 6f 00 80 00  	j	0x1bc <test_2+0x28>
+     1b8: 13 87 00 00  	mv	a4, ra
+     1bc: 93 03 a0 fa  	li	t2, -0x56
+     1c0: 63 14 77 44  	bne	a4, t2, 0x608 <fail>
+
+000001c4 <test_3>:
+     1c4: 93 01 30 00  	li	gp, 0x3
+     1c8: 17 01 00 00  	auipc	sp, 0x0
+     1cc: 13 01 81 53  	addi	sp, sp, 0x538
+     1d0: 93 00 00 00  	li	ra, 0x0
+     1d4: 97 07 00 00  	auipc	a5, 0x0
+     1d8: 93 87 47 01  	addi	a5, a5, 0x14
+     1dc: a3 00 11 00  	sb	ra, 0x1(sp)
+     1e0: 03 07 11 00  	lb	a4, 0x1(sp)
+     1e4: 6f 00 80 00  	j	0x1ec <test_3+0x28>
+     1e8: 13 87 00 00  	mv	a4, ra
+     1ec: 93 03 00 00  	li	t2, 0x0
+     1f0: 63 1c 77 40  	bne	a4, t2, 0x608 <fail>
+
+000001f4 <test_4>:
+     1f4: 93 01 40 00  	li	gp, 0x4
+     1f8: 17 01 00 00  	auipc	sp, 0x0
+     1fc: 13 01 81 50  	addi	sp, sp, 0x508
+     200: b7 f0 ff ff  	lui	ra, 0xfffff
+     204: 93 80 00 fa  	addi	ra, ra, -0x60
+     208: 97 07 00 00  	auipc	a5, 0x0
+     20c: 93 87 47 01  	addi	a5, a5, 0x14
+     210: 23 01 11 00  	sb	ra, 0x2(sp)
+     214: 03 17 21 00  	lh	a4, 0x2(sp)
+     218: 6f 00 80 00  	j	0x220 <test_4+0x2c>
+     21c: 13 87 00 00  	mv	a4, ra
+     220: b7 f3 ff ff  	lui	t2, 0xfffff
+     224: 93 83 03 fa  	addi	t2, t2, -0x60
+     228: 63 10 77 3e  	bne	a4, t2, 0x608 <fail>
+
+0000022c <test_5>:
+     22c: 93 01 50 00  	li	gp, 0x5
+     230: 17 01 00 00  	auipc	sp, 0x0
+     234: 13 01 01 4d  	addi	sp, sp, 0x4d0
+     238: 93 00 a0 00  	li	ra, 0xa
+     23c: 97 07 00 00  	auipc	a5, 0x0
+     240: 93 87 47 01  	addi	a5, a5, 0x14
+     244: a3 01 11 00  	sb	ra, 0x3(sp)
+     248: 03 07 31 00  	lb	a4, 0x3(sp)
+     24c: 6f 00 80 00  	j	0x254 <test_5+0x28>
+     250: 13 87 00 00  	mv	a4, ra
+     254: 93 03 a0 00  	li	t2, 0xa
+     258: 63 18 77 3a  	bne	a4, t2, 0x608 <fail>
+
+0000025c <test_6>:
+     25c: 93 01 60 00  	li	gp, 0x6
+     260: 17 01 00 00  	auipc	sp, 0x0
+     264: 13 01 71 4a  	addi	sp, sp, 0x4a7
+     268: 93 00 a0 fa  	li	ra, -0x56
+     26c: 97 07 00 00  	auipc	a5, 0x0
+     270: 93 87 47 01  	addi	a5, a5, 0x14
+     274: a3 0e 11 fe  	sb	ra, -0x3(sp)
+     278: 03 07 d1 ff  	lb	a4, -0x3(sp)
+     27c: 6f 00 80 00  	j	0x284 <test_6+0x28>
+     280: 13 87 00 00  	mv	a4, ra
+     284: 93 03 a0 fa  	li	t2, -0x56
+     288: 63 10 77 38  	bne	a4, t2, 0x608 <fail>
+
+0000028c <test_7>:
+     28c: 93 01 70 00  	li	gp, 0x7
+     290: 17 01 00 00  	auipc	sp, 0x0
+     294: 13 01 71 47  	addi	sp, sp, 0x477
+     298: 93 00 00 00  	li	ra, 0x0
+     29c: 97 07 00 00  	auipc	a5, 0x0
+     2a0: 93 87 47 01  	addi	a5, a5, 0x14
+     2a4: 23 0f 11 fe  	sb	ra, -0x2(sp)
+     2a8: 03 07 e1 ff  	lb	a4, -0x2(sp)
+     2ac: 6f 00 80 00  	j	0x2b4 <test_7+0x28>
+     2b0: 13 87 00 00  	mv	a4, ra
+     2b4: 93 03 00 00  	li	t2, 0x0
+     2b8: 63 18 77 34  	bne	a4, t2, 0x608 <fail>
+
+000002bc <test_8>:
+     2bc: 93 01 80 00  	li	gp, 0x8
+     2c0: 17 01 00 00  	auipc	sp, 0x0
+     2c4: 13 01 71 44  	addi	sp, sp, 0x447
+     2c8: 93 00 00 fa  	li	ra, -0x60
+     2cc: 97 07 00 00  	auipc	a5, 0x0
+     2d0: 93 87 47 01  	addi	a5, a5, 0x14
+     2d4: a3 0f 11 fe  	sb	ra, -0x1(sp)
+     2d8: 03 07 f1 ff  	lb	a4, -0x1(sp)
+     2dc: 6f 00 80 00  	j	0x2e4 <test_8+0x28>
+     2e0: 13 87 00 00  	mv	a4, ra
+     2e4: 93 03 00 fa  	li	t2, -0x60
+     2e8: 63 10 77 32  	bne	a4, t2, 0x608 <fail>
+
+000002ec <test_9>:
+     2ec: 93 01 90 00  	li	gp, 0x9
+     2f0: 17 01 00 00  	auipc	sp, 0x0
+     2f4: 13 01 71 41  	addi	sp, sp, 0x417
+     2f8: 93 00 a0 00  	li	ra, 0xa
+     2fc: 97 07 00 00  	auipc	a5, 0x0
+     300: 93 87 47 01  	addi	a5, a5, 0x14
+     304: 23 00 11 00  	sb	ra, 0x0(sp)
+     308: 03 07 01 00  	lb	a4, 0x0(sp)
+     30c: 6f 00 80 00  	j	0x314 <test_9+0x28>
+     310: 13 87 00 00  	mv	a4, ra
+     314: 93 03 a0 00  	li	t2, 0xa
+     318: 63 18 77 2e  	bne	a4, t2, 0x608 <fail>
+
+0000031c <test_10>:
+     31c: 93 01 a0 00  	li	gp, 0xa
+     320: 97 00 00 00  	auipc	ra, 0x0
+     324: 93 80 80 3e  	addi	ra, ra, 0x3e8
+     328: 37 51 34 12  	lui	sp, 0x12345
+     32c: 13 01 81 67  	addi	sp, sp, 0x678
+     330: 13 82 00 fe  	addi	tp, ra, -0x20
+     334: 23 00 22 02  	sb	sp, 0x20(tp)
+     338: 83 82 00 00  	lb	t0, 0x0(ra)
+     33c: 93 03 80 07  	li	t2, 0x78
+     340: 63 94 72 2c  	bne	t0, t2, 0x608 <fail>
+
+00000344 <test_11>:
+     344: 93 01 b0 00  	li	gp, 0xb
+     348: 97 00 00 00  	auipc	ra, 0x0
+     34c: 93 80 00 3c  	addi	ra, ra, 0x3c0
+     350: 37 31 00 00  	lui	sp, 0x3
+     354: 13 01 81 09  	addi	sp, sp, 0x98
+     358: 93 80 a0 ff  	addi	ra, ra, -0x6
+     35c: a3 83 20 00  	sb	sp, 0x7(ra)
+     360: 17 02 00 00  	auipc	tp, 0x0
+     364: 13 02 92 3a  	addi	tp, tp, 0x3a9
+     368: 83 02 02 00  	lb	t0, 0x0(tp)
+     36c: 93 03 80 f9  	li	t2, -0x68
+     370: 63 9c 72 28  	bne	t0, t2, 0x608 <fail>
+
+00000374 <test_12>:
+     374: 93 01 c0 00  	li	gp, 0xc
+     378: 13 02 00 00  	li	tp, 0x0
+     37c: 93 06 d0 fd  	li	a3, -0x23
+     380: 17 06 00 00  	auipc	a2, 0x0
+     384: 13 06 06 38  	addi	a2, a2, 0x380
+     388: 23 00 d6 00  	sb	a3, 0x0(a2)
+     38c: 03 07 06 00  	lb	a4, 0x0(a2)
+     390: 93 03 d0 fd  	li	t2, -0x23
+     394: 63 1a 77 26  	bne	a4, t2, 0x608 <fail>
+     398: 13 02 12 00  	addi	tp, tp, 0x1
+     39c: 93 02 20 00  	li	t0, 0x2
+     3a0: e3 1e 52 fc  	bne	tp, t0, 0x37c <test_12+0x8>
+
+000003a4 <test_13>:
+     3a4: 93 01 d0 00  	li	gp, 0xd
+     3a8: 13 02 00 00  	li	tp, 0x0
+     3ac: 93 06 d0 fc  	li	a3, -0x33
+     3b0: 17 06 00 00  	auipc	a2, 0x0
+     3b4: 13 06 06 35  	addi	a2, a2, 0x350
+     3b8: 13 00 00 00  	nop
+     3bc: a3 00 d6 00  	sb	a3, 0x1(a2)
+     3c0: 03 07 16 00  	lb	a4, 0x1(a2)
+     3c4: 93 03 d0 fc  	li	t2, -0x33
+     3c8: 63 10 77 24  	bne	a4, t2, 0x608 <fail>
+     3cc: 13 02 12 00  	addi	tp, tp, 0x1
+     3d0: 93 02 20 00  	li	t0, 0x2
+     3d4: e3 1c 52 fc  	bne	tp, t0, 0x3ac <test_13+0x8>
+
+000003d8 <test_14>:
+     3d8: 93 01 e0 00  	li	gp, 0xe
+     3dc: 13 02 00 00  	li	tp, 0x0
+     3e0: 93 06 c0 fc  	li	a3, -0x34
+     3e4: 17 06 00 00  	auipc	a2, 0x0
+     3e8: 13 06 c6 31  	addi	a2, a2, 0x31c
+     3ec: 13 00 00 00  	nop
+     3f0: 13 00 00 00  	nop
+     3f4: 23 01 d6 00  	sb	a3, 0x2(a2)
+     3f8: 03 07 26 00  	lb	a4, 0x2(a2)
+     3fc: 93 03 c0 fc  	li	t2, -0x34
+     400: 63 14 77 20  	bne	a4, t2, 0x608 <fail>
+     404: 13 02 12 00  	addi	tp, tp, 0x1
+     408: 93 02 20 00  	li	t0, 0x2
+     40c: e3 1a 52 fc  	bne	tp, t0, 0x3e0 <test_14+0x8>
+
+00000410 <test_15>:
+     410: 93 01 f0 00  	li	gp, 0xf
+     414: 13 02 00 00  	li	tp, 0x0
+     418: 93 06 c0 fb  	li	a3, -0x44
+     41c: 13 00 00 00  	nop
+     420: 17 06 00 00  	auipc	a2, 0x0
+     424: 13 06 06 2e  	addi	a2, a2, 0x2e0
+     428: a3 01 d6 00  	sb	a3, 0x3(a2)
+     42c: 03 07 36 00  	lb	a4, 0x3(a2)
+     430: 93 03 c0 fb  	li	t2, -0x44
+     434: 63 1a 77 1c  	bne	a4, t2, 0x608 <fail>
+     438: 13 02 12 00  	addi	tp, tp, 0x1
+     43c: 93 02 20 00  	li	t0, 0x2
+     440: e3 1c 52 fc  	bne	tp, t0, 0x418 <test_15+0x8>
+
+00000444 <test_16>:
+     444: 93 01 00 01  	li	gp, 0x10
+     448: 13 02 00 00  	li	tp, 0x0
+     44c: 93 06 b0 fb  	li	a3, -0x45
+     450: 13 00 00 00  	nop
+     454: 17 06 00 00  	auipc	a2, 0x0
+     458: 13 06 c6 2a  	addi	a2, a2, 0x2ac
+     45c: 13 00 00 00  	nop
+     460: 23 02 d6 00  	sb	a3, 0x4(a2)
+     464: 03 07 46 00  	lb	a4, 0x4(a2)
+     468: 93 03 b0 fb  	li	t2, -0x45
+     46c: 63 1e 77 18  	bne	a4, t2, 0x608 <fail>
+     470: 13 02 12 00  	addi	tp, tp, 0x1
+     474: 93 02 20 00  	li	t0, 0x2
+     478: e3 1a 52 fc  	bne	tp, t0, 0x44c <test_16+0x8>
+
+0000047c <test_17>:
+     47c: 93 01 10 01  	li	gp, 0x11
+     480: 13 02 00 00  	li	tp, 0x0
+     484: 93 06 b0 fa  	li	a3, -0x55
+     488: 13 00 00 00  	nop
+     48c: 13 00 00 00  	nop
+     490: 17 06 00 00  	auipc	a2, 0x0
+     494: 13 06 06 27  	addi	a2, a2, 0x270
+     498: a3 02 d6 00  	sb	a3, 0x5(a2)
+     49c: 03 07 56 00  	lb	a4, 0x5(a2)
+     4a0: 93 03 b0 fa  	li	t2, -0x55
+     4a4: 63 12 77 16  	bne	a4, t2, 0x608 <fail>
+     4a8: 13 02 12 00  	addi	tp, tp, 0x1
+     4ac: 93 02 20 00  	li	t0, 0x2
+     4b0: e3 1a 52 fc  	bne	tp, t0, 0x484 <test_17+0x8>
+
+000004b4 <test_18>:
+     4b4: 93 01 20 01  	li	gp, 0x12
+     4b8: 13 02 00 00  	li	tp, 0x0
+     4bc: 17 01 00 00  	auipc	sp, 0x0
+     4c0: 13 01 41 24  	addi	sp, sp, 0x244
+     4c4: 93 00 30 03  	li	ra, 0x33
+     4c8: 23 00 11 00  	sb	ra, 0x0(sp)
+     4cc: 03 07 01 00  	lb	a4, 0x0(sp)
+     4d0: 93 03 30 03  	li	t2, 0x33
+     4d4: 63 1a 77 12  	bne	a4, t2, 0x608 <fail>
+     4d8: 13 02 12 00  	addi	tp, tp, 0x1
+     4dc: 93 02 20 00  	li	t0, 0x2
+     4e0: e3 1e 52 fc  	bne	tp, t0, 0x4bc <test_18+0x8>
+
+000004e4 <test_19>:
+     4e4: 93 01 30 01  	li	gp, 0x13
+     4e8: 13 02 00 00  	li	tp, 0x0
+     4ec: 17 01 00 00  	auipc	sp, 0x0
+     4f0: 13 01 41 21  	addi	sp, sp, 0x214
+     4f4: 93 00 30 02  	li	ra, 0x23
+     4f8: 13 00 00 00  	nop
+     4fc: a3 00 11 00  	sb	ra, 0x1(sp)
+     500: 03 07 11 00  	lb	a4, 0x1(sp)
+     504: 93 03 30 02  	li	t2, 0x23
+     508: 63 10 77 10  	bne	a4, t2, 0x608 <fail>
+     50c: 13 02 12 00  	addi	tp, tp, 0x1
+     510: 93 02 20 00  	li	t0, 0x2
+     514: e3 1c 52 fc  	bne	tp, t0, 0x4ec <test_19+0x8>
+
+00000518 <test_20>:
+     518: 93 01 40 01  	li	gp, 0x14
+     51c: 13 02 00 00  	li	tp, 0x0
+     520: 17 01 00 00  	auipc	sp, 0x0
+     524: 13 01 01 1e  	addi	sp, sp, 0x1e0
+     528: 93 00 20 02  	li	ra, 0x22
+     52c: 13 00 00 00  	nop
+     530: 13 00 00 00  	nop
+     534: 23 01 11 00  	sb	ra, 0x2(sp)
+     538: 03 07 21 00  	lb	a4, 0x2(sp)
+     53c: 93 03 20 02  	li	t2, 0x22
+     540: 63 14 77 0c  	bne	a4, t2, 0x608 <fail>
+     544: 13 02 12 00  	addi	tp, tp, 0x1
+     548: 93 02 20 00  	li	t0, 0x2
+     54c: e3 1a 52 fc  	bne	tp, t0, 0x520 <test_20+0x8>
+
+00000550 <test_21>:
+     550: 93 01 50 01  	li	gp, 0x15
+     554: 13 02 00 00  	li	tp, 0x0
+     558: 17 01 00 00  	auipc	sp, 0x0
+     55c: 13 01 81 1a  	addi	sp, sp, 0x1a8
+     560: 13 00 00 00  	nop
+     564: 93 00 20 01  	li	ra, 0x12
+     568: a3 01 11 00  	sb	ra, 0x3(sp)
+     56c: 03 07 31 00  	lb	a4, 0x3(sp)
+     570: 93 03 20 01  	li	t2, 0x12
+     574: 63 1a 77 08  	bne	a4, t2, 0x608 <fail>
+     578: 13 02 12 00  	addi	tp, tp, 0x1
+     57c: 93 02 20 00  	li	t0, 0x2
+     580: e3 1c 52 fc  	bne	tp, t0, 0x558 <test_21+0x8>
+
+00000584 <test_22>:
+     584: 93 01 60 01  	li	gp, 0x16
+     588: 13 02 00 00  	li	tp, 0x0
+     58c: 17 01 00 00  	auipc	sp, 0x0
+     590: 13 01 41 17  	addi	sp, sp, 0x174
+     594: 13 00 00 00  	nop
+     598: 93 00 10 01  	li	ra, 0x11
+     59c: 13 00 00 00  	nop
+     5a0: 23 02 11 00  	sb	ra, 0x4(sp)
+     5a4: 03 07 41 00  	lb	a4, 0x4(sp)
+     5a8: 93 03 10 01  	li	t2, 0x11
+     5ac: 63 1e 77 04  	bne	a4, t2, 0x608 <fail>
+     5b0: 13 02 12 00  	addi	tp, tp, 0x1
+     5b4: 93 02 20 00  	li	t0, 0x2
+     5b8: e3 1a 52 fc  	bne	tp, t0, 0x58c <test_22+0x8>
+
+000005bc <test_23>:
+     5bc: 93 01 70 01  	li	gp, 0x17
+     5c0: 13 02 00 00  	li	tp, 0x0
+     5c4: 17 01 00 00  	auipc	sp, 0x0
+     5c8: 13 01 c1 13  	addi	sp, sp, 0x13c
+     5cc: 13 00 00 00  	nop
+     5d0: 13 00 00 00  	nop
+     5d4: 93 00 10 00  	li	ra, 0x1
+     5d8: a3 02 11 00  	sb	ra, 0x5(sp)
+     5dc: 03 07 51 00  	lb	a4, 0x5(sp)
+     5e0: 93 03 10 00  	li	t2, 0x1
+     5e4: 63 12 77 02  	bne	a4, t2, 0x608 <fail>
+     5e8: 13 02 12 00  	addi	tp, tp, 0x1
+     5ec: 93 02 20 00  	li	t0, 0x2
+     5f0: e3 1a 52 fc  	bne	tp, t0, 0x5c4 <test_23+0x8>
+     5f4: 13 05 f0 0e  	li	a0, 0xef
+     5f8: 97 05 00 00  	auipc	a1, 0x0
+     5fc: 93 85 85 10  	addi	a1, a1, 0x108
+     600: a3 81 a5 00  	sb	a0, 0x3(a1)
+     604: 63 10 30 02  	bne	zero, gp, 0x624 <pass>
+
+00000608 <fail>:
+     608: 0f 00 f0 0f  	fence
+     60c: 63 80 01 00  	beqz	gp, 0x60c <fail+0x4>
+     610: 93 91 11 00  	slli	gp, gp, 0x1
+     614: 93 e1 11 00  	ori	gp, gp, 0x1
+     618: 93 08 d0 05  	li	a7, 0x5d
+     61c: 13 85 01 00  	mv	a0, gp
+     620: 73 00 00 00  	ecall
+
+00000624 <pass>:
+     624: 0f 00 f0 0f  	fence
+     628: 93 01 10 00  	li	gp, 0x1
+     62c: 93 08 d0 05  	li	a7, 0x5d
+     630: 13 05 00 00  	li	a0, 0x0
+     634: 73 00 00 00  	ecall
+     638: 73 10 00 c0  	unimp

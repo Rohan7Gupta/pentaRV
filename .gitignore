@@ -1,3 +1,9 @@
-*.out
+# simulation outputs
+sim/build/
 *.vcd
-*.rapidgpt
+*.fst
+
+# intermediate build files
+*.elf
+*.bin
+__pycache__/

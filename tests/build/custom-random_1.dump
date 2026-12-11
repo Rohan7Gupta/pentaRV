@@ -1,0 +1,531 @@
+
+custom-random_1.elf:	file format elf32-littleriscv
+
+Disassembly of section .text.init:
+
+00000000 <_start>:
+       0: 6f 00 40 05  	j	0x54 <reset_vector>
+
+00000004 <trap_vector>:
+       4: 73 2f 20 34  	csrr	t5, mcause
+       8: 93 0f 80 00  	li	t6, 0x8
+       c: 63 0a ff 03  	beq	t5, t6, 0x40 <write_tohost>
+      10: 93 0f 90 00  	li	t6, 0x9
+      14: 63 06 ff 03  	beq	t5, t6, 0x40 <write_tohost>
+      18: 93 0f b0 00  	li	t6, 0xb
+      1c: 63 02 ff 03  	beq	t5, t6, 0x40 <write_tohost>
+      20: 17 0f 00 00  	auipc	t5, 0x0
+      24: 13 0f 0f fe  	addi	t5, t5, -0x20
+      28: 63 04 0f 00  	beqz	t5, 0x30 <trap_vector+0x2c>
+      2c: 67 00 0f 00  	jr	t5
+      30: 73 2f 20 34  	csrr	t5, mcause
+      34: 63 54 0f 00  	bgez	t5, 0x3c <other_exception>
+      38: 6f 00 40 00  	j	0x3c <other_exception>
+
+0000003c <other_exception>:
+      3c: 93 e1 91 53  	ori	gp, gp, 0x539
+
+00000040 <write_tohost>:
+      40: 17 ff 03 00  	auipc	t5, 0x3f
+      44: 23 20 3f fc  	sw	gp, -0x40(t5)
+      48: 17 ff 03 00  	auipc	t5, 0x3f
+      4c: 23 2e 0f fa  	sw	zero, -0x44(t5)
+      50: 6f f0 1f ff  	j	0x40 <write_tohost>
+
+00000054 <reset_vector>:
+      54: 93 00 00 00  	li	ra, 0x0
+      58: 13 01 00 00  	li	sp, 0x0
+      5c: 93 01 00 00  	li	gp, 0x0
+      60: 13 02 00 00  	li	tp, 0x0
+      64: 93 02 00 00  	li	t0, 0x0
+      68: 13 03 00 00  	li	t1, 0x0
+      6c: 93 03 00 00  	li	t2, 0x0
+      70: 13 04 00 00  	li	s0, 0x0
+      74: 93 04 00 00  	li	s1, 0x0
+      78: 13 05 00 00  	li	a0, 0x0
+      7c: 93 05 00 00  	li	a1, 0x0
+      80: 13 06 00 00  	li	a2, 0x0
+      84: 93 06 00 00  	li	a3, 0x0
+      88: 13 07 00 00  	li	a4, 0x0
+      8c: 93 07 00 00  	li	a5, 0x0
+      90: 13 08 00 00  	li	a6, 0x0
+      94: 93 08 00 00  	li	a7, 0x0
+      98: 13 09 00 00  	li	s2, 0x0
+      9c: 93 09 00 00  	li	s3, 0x0
+      a0: 13 0a 00 00  	li	s4, 0x0
+      a4: 93 0a 00 00  	li	s5, 0x0
+      a8: 13 0b 00 00  	li	s6, 0x0
+      ac: 93 0b 00 00  	li	s7, 0x0
+      b0: 13 0c 00 00  	li	s8, 0x0
+      b4: 93 0c 00 00  	li	s9, 0x0
+      b8: 13 0d 00 00  	li	s10, 0x0
+      bc: 93 0d 00 00  	li	s11, 0x0
+      c0: 13 0e 00 00  	li	t3, 0x0
+      c4: 93 0e 00 00  	li	t4, 0x0
+      c8: 13 0f 00 00  	li	t5, 0x0
+      cc: 93 0f 00 00  	li	t6, 0x0
+      d0: 73 25 40 f1  	csrr	a0, mhartid
+      d4: 63 10 05 00  	bnez	a0, 0xd4 <reset_vector+0x80>
+      d8: 97 02 00 00  	auipc	t0, 0x0
+      dc: 93 82 02 01  	addi	t0, t0, 0x10
+      e0: 73 90 52 30  	csrw	mtvec, t0
+      e4: 73 50 44 74  	csrwi	0x744, 0x8
+      e8: 97 02 00 00  	auipc	t0, 0x0
+      ec: 93 82 02 01  	addi	t0, t0, 0x10
+      f0: 73 90 52 30  	csrw	mtvec, t0
+      f4: 73 50 00 18  	csrwi	satp, 0x0
+      f8: 97 02 00 00  	auipc	t0, 0x0
+      fc: 93 82 02 02  	addi	t0, t0, 0x20
+     100: 73 90 52 30  	csrw	mtvec, t0
+     104: b7 02 00 80  	lui	t0, 0x80000
+     108: 93 82 f2 ff  	addi	t0, t0, -0x1
+     10c: 73 90 02 3b  	csrw	pmpaddr0, t0
+     110: 93 02 f0 01  	li	t0, 0x1f
+     114: 73 90 02 3a  	csrw	pmpcfg0, t0
+     118: 73 50 40 30  	csrwi	mie, 0x0
+     11c: 97 02 00 00  	auipc	t0, 0x0
+     120: 93 82 42 01  	addi	t0, t0, 0x14
+     124: 73 90 52 30  	csrw	mtvec, t0
+     128: 73 50 20 30  	csrwi	medeleg, 0x0
+     12c: 73 50 30 30  	csrwi	mideleg, 0x0
+     130: 93 01 00 00  	li	gp, 0x0
+     134: 97 02 00 00  	auipc	t0, 0x0
+     138: 93 82 02 ed  	addi	t0, t0, -0x130
+     13c: 73 90 52 30  	csrw	mtvec, t0
+     140: 13 05 10 00  	li	a0, 0x1
+     144: 13 15 f5 01  	slli	a0, a0, 0x1f
+     148: 63 4c 05 00  	bltz	a0, 0x160 <reset_vector+0x10c>
+     14c: 0f 00 f0 0f  	fence
+     150: 93 01 10 00  	li	gp, 0x1
+     154: 93 08 d0 05  	li	a7, 0x5d
+     158: 13 05 00 00  	li	a0, 0x0
+     15c: 73 00 00 00  	ecall
+     160: 97 02 00 00  	auipc	t0, 0x0
+     164: 93 82 02 ea  	addi	t0, t0, -0x160
+     168: 63 8a 02 00  	beqz	t0, 0x17c <reset_vector+0x128>
+     16c: 73 90 52 10  	csrw	stvec, t0
+     170: b7 b2 00 00  	lui	t0, 0xb
+     174: 93 82 92 10  	addi	t0, t0, 0x109
+     178: 73 90 22 30  	csrw	medeleg, t0
+     17c: 73 50 00 30  	csrwi	mstatus, 0x0
+     180: 13 05 30 00  	li	a0, 0x3
+     184: 13 15 b5 00  	slli	a0, a0, 0xb
+     188: 73 20 05 30  	csrs	mstatus, a0
+     18c: 97 02 00 00  	auipc	t0, 0x0
+     190: 93 82 42 01  	addi	t0, t0, 0x14
+     194: 73 90 12 34  	csrw	mepc, t0
+     198: 73 25 40 f1  	csrr	a0, mhartid
+     19c: 73 00 20 30  	mret
+     1a0: 17 04 00 00  	auipc	s0, 0x0
+     1a4: 13 04 04 56  	addi	s0, s0, 0x560
+     1a8: b7 c2 86 43  	lui	t0, 0x4386c
+     1ac: 93 82 42 bc  	addi	t0, t0, -0x43c
+     1b0: 37 33 4c c1  	lui	t1, 0xc14c3
+     1b4: 13 03 c3 43  	addi	t1, t1, 0x43c
+     1b8: b7 e3 11 f3  	lui	t2, 0xf311e
+     1bc: 93 83 33 8a  	addi	t2, t2, -0x75d
+     1c0: 37 d5 ce 26  	lui	a0, 0x26ced
+     1c4: 13 05 b5 c1  	addi	a0, a0, -0x3e5
+     1c8: b7 c5 e9 49  	lui	a1, 0x49e9c
+     1cc: 93 85 65 61  	addi	a1, a1, 0x616
+     1d0: 37 36 07 98  	lui	a2, 0x98073
+     1d4: 13 06 c6 e8  	addi	a2, a2, -0x174
+     1d8: b7 b6 f4 55  	lui	a3, 0x55f4b
+     1dc: 93 86 26 3b  	addi	a3, a3, 0x3b2
+     1e0: 37 e7 04 f2  	lui	a4, 0xf204e
+     1e4: 13 07 d7 52  	addi	a4, a4, 0x52d
+     1e8: b7 47 fd 71  	lui	a5, 0x71fd4
+     1ec: 93 87 27 2a  	addi	a5, a5, 0x2a2
+     1f0: 37 fe c3 66  	lui	t3, 0x66c3f
+     1f4: 13 0e 9e 33  	addi	t3, t3, 0x339
+     1f8: b7 ce d4 87  	lui	t4, 0x87d4c
+     1fc: 93 8e ce ed  	addi	t4, t4, -0x124
+     200: b3 a2 d6 01  	slt	t0, a3, t4
+     204: b3 d2 a7 00  	srl	t0, a5, a0
+     208: 23 1d f4 02  	sh	a5, 0x3a(s0)
+     20c: 13 35 57 14  	sltiu	a0, a4, 0x145
+     210: ef 06 80 00  	jal	a3, 0x218 <L1>
+     214: 33 43 f6 00  	xor	t1, a2, a5
+
+00000218 <L1>:
+     218: f3 96 07 34  	csrrw	a3, mscratch, a5
+     21c: 63 76 b5 00  	bgeu	a0, a1, 0x228 <L2>
+     220: 83 07 44 06  	lb	a5, 0x64(s0)
+     224: 03 27 c4 07  	lw	a4, 0x7c(s0)
+
+00000228 <L2>:
+     228: 23 15 d4 0a  	sh	a3, 0xaa(s0)
+     22c: b3 2e 66 00  	slt	t4, a2, t1
+     230: 13 a3 53 49  	slti	t1, t2, 0x495
+     234: 93 32 47 96  	sltiu	t0, a4, -0x69c
+     238: 13 2e 8e 49  	slti	t3, t3, 0x498
+     23c: 83 17 a4 03  	lh	a5, 0x3a(s0)
+     240: 73 25 00 34  	csrr	a0, mscratch
+     244: b7 c7 df 76  	lui	a5, 0x76dfc
+     248: 13 6e 16 6b  	ori	t3, a2, 0x6b1
+     24c: ef 0e 80 00  	jal	t4, 0x254 <L3>
+     250: 93 b7 33 e9  	sltiu	a5, t2, -0x16d
+
+00000254 <L3>:
+     254: 13 07 56 e6  	addi	a4, a2, -0x19b
+     258: f3 16 07 34  	csrrw	a3, mscratch, a4
+     25c: 23 10 c4 00  	sh	a2, 0x0(s0)
+     260: 37 de 8a a9  	lui	t3, 0xa98ad
+     264: 13 95 be 00  	slli	a0, t4, 0xb
+     268: 03 13 c4 0c  	lh	t1, 0xcc(s0)
+     26c: 83 52 64 0d  	lhu	t0, 0xd6(s0)
+     270: 73 13 03 34  	csrrw	t1, mscratch, t1
+     274: 63 d4 b2 00  	bge	t0, a1, 0x27c <L4>
+     278: b3 33 b6 00  	sltu	t2, a2, a1
+
+0000027c <L4>:
+     27c: b3 f5 77 00  	and	a1, a5, t2
+     280: 03 57 24 0b  	lhu	a4, 0xb2(s0)
+     284: 13 c3 b2 1f  	xori	t1, t0, 0x1fb
+     288: 13 c5 a5 b7  	xori	a0, a1, -0x486
+     28c: 33 25 de 00  	slt	a0, t3, a3
+     290: 23 24 a4 00  	sw	a0, 0x8(s0)
+     294: 93 03 77 5a  	addi	t2, a4, 0x5a7
+     298: 37 25 d5 e6  	lui	a0, 0xe6d52
+     29c: b3 86 ce 01  	add	a3, t4, t3
+     2a0: a3 06 d4 07  	sb	t4, 0x6d(s0)
+     2a4: b3 43 55 00  	xor	t2, a0, t0
+     2a8: 93 85 05 d1  	addi	a1, a1, -0x2f0
+     2ac: 93 e3 62 93  	ori	t2, t0, -0x6ca
+     2b0: 03 1e 44 07  	lh	t3, 0x74(s0)
+     2b4: b3 b7 d2 00  	sltu	a5, t0, a3
+     2b8: 33 05 de 41  	sub	a0, t3, t4
+     2bc: 63 64 e5 00  	bltu	a0, a4, 0x2c4 <L5>
+     2c0: f3 96 05 34  	csrrw	a3, mscratch, a1
+
+000002c4 <L5>:
+     2c4: 13 16 9e 01  	slli	a2, t3, 0x19
+     2c8: 63 86 a3 00  	beq	t2, a0, 0x2d4 <L6>
+     2cc: 23 0b 74 04  	sb	t2, 0x56(s0)
+     2d0: 93 6e 23 42  	ori	t4, t1, 0x422
+
+000002d4 <L6>:
+     2d4: 73 96 0e 34  	csrrw	a2, mscratch, t4
+     2d8: b7 c7 22 78  	lui	a5, 0x7822c
+     2dc: 33 83 73 00  	add	t1, t2, t2
+     2e0: 33 a5 c5 00  	slt	a0, a1, a2
+     2e4: 03 56 64 05  	lhu	a2, 0x56(s0)
+     2e8: 13 65 4e 7a  	ori	a0, t3, 0x7a4
+     2ec: 33 23 56 00  	slt	t1, a2, t0
+     2f0: 93 c3 83 2e  	xori	t2, t2, 0x2e8
+     2f4: b3 36 c3 01  	sltu	a3, t1, t3
+     2f8: 03 43 34 0f  	lbu	t1, 0xf3(s0)
+     2fc: 33 ce 67 00  	xor	t3, a5, t1
+     300: 13 d3 22 01  	srli	t1, t0, 0x12
+     304: 33 83 66 00  	add	t1, a3, t1
+     308: 63 08 a5 00  	beq	a0, a0, 0x318 <L7>
+     30c: 13 87 93 fb  	addi	a4, t2, -0x47
+     310: b3 86 f6 40  	sub	a3, a3, a5
+     314: f3 95 07 34  	csrrw	a1, mscratch, a5
+
+00000318 <L7>:
+     318: 33 56 a3 40  	sra	a2, t1, a0
+     31c: 83 22 44 00  	lw	t0, 0x4(s0)
+     320: 23 18 c4 05  	sh	t3, 0x50(s0)
+     324: 93 66 d3 a0  	ori	a3, t1, -0x5f3
+     328: 6f 0e c0 00  	jal	t3, 0x334 <L8>
+     32c: 33 ee e7 00  	or	t3, a5, a4
+     330: 83 53 a4 08  	lhu	t2, 0x8a(s0)
+
+00000334 <L8>:
+     334: 33 65 66 00  	or	a0, a2, t1
+     338: 23 26 e4 02  	sw	a4, 0x2c(s0)
+     33c: 03 55 24 06  	lhu	a0, 0x62(s0)
+     340: f3 22 00 34  	csrr	t0, mscratch
+     344: 13 ee d5 fd  	ori	t3, a1, -0x23
+     348: 13 2e 2e af  	slti	t3, t3, -0x50e
+     34c: 33 85 66 00  	add	a0, a3, t1
+     350: 33 83 d2 41  	sub	t1, t0, t4
+     354: 33 17 77 00  	sll	a4, a4, t2
+     358: 33 93 d7 01  	sll	t1, a5, t4
+     35c: b3 73 b6 00  	and	t2, a2, a1
+     360: 33 ae 75 00  	slt	t3, a1, t2
+     364: 63 96 57 00  	bne	a5, t0, 0x370 <L9>
+     368: 73 9e 0e 34  	csrrw	t3, mscratch, t4
+     36c: 73 95 03 34  	csrrw	a0, mscratch, t2
+
+00000370 <L9>:
+     370: b3 a3 d2 01  	slt	t2, t0, t4
+     374: b3 0e d7 40  	sub	t4, a4, a3
+     378: b7 e7 f8 e0  	lui	a5, 0xe0f8e
+     37c: 63 d6 d2 00  	bge	t0, a3, 0x388 <L10>
+     380: b3 d2 de 40  	sra	t0, t4, a3
+     384: f3 22 00 34  	csrr	t0, mscratch
+
+00000388 <L10>:
+     388: 33 9e c3 01  	sll	t3, t2, t3
+     38c: b3 c5 c6 01  	xor	a1, a3, t3
+     390: 13 23 d5 78  	slti	t1, a0, 0x78d
+     394: 33 a6 d7 01  	slt	a2, a5, t4
+     398: ef 0e 80 00  	jal	t4, 0x3a0 <L11>
+     39c: b3 5e a7 40  	sra	t4, a4, a0
+
+000003a0 <L11>:
+     3a0: 23 1e f4 08  	sh	a5, 0x9c(s0)
+     3a4: ef 0e c0 00  	jal	t4, 0x3b0 <L12>
+     3a8: 73 25 00 34  	csrr	a0, mscratch
+     3ac: b3 87 ce 40  	sub	a5, t4, a2
+
+000003b0 <L12>:
+     3b0: b3 e5 b5 00  	or	a1, a1, a1
+     3b4: 63 c8 e3 00  	blt	t2, a4, 0x3c4 <L13>
+     3b8: 33 8e c7 41  	sub	t3, a5, t3
+     3bc: 93 f5 66 ef  	andi	a1, a3, -0x10a
+     3c0: f3 12 07 34  	csrrw	t0, mscratch, a4
+
+000003c4 <L13>:
+     3c4: 83 56 24 08  	lhu	a3, 0x82(s0)
+     3c8: 63 e4 f2 00  	bltu	t0, a5, 0x3d0 <L14>
+     3cc: 23 02 64 04  	sb	t1, 0x44(s0)
+
+000003d0 <L14>:
+     3d0: 23 24 74 02  	sw	t2, 0x28(s0)
+     3d4: 93 f6 66 4b  	andi	a3, a3, 0x4b6
+     3d8: 33 97 c3 01  	sll	a4, t2, t3
+     3dc: 6f 05 80 00  	jal	a0, 0x3e4 <L15>
+     3e0: 93 26 43 17  	slti	a3, t1, 0x174
+
+000003e4 <L15>:
+     3e4: b3 d7 a2 00  	srl	a5, t0, a0
+     3e8: 37 0e c5 0a  	lui	t3, 0xac50
+     3ec: 33 b5 a5 00  	sltu	a0, a1, a0
+     3f0: b3 77 b5 00  	and	a5, a0, a1
+     3f4: 93 6e 07 d6  	ori	t4, a4, -0x2a0
+     3f8: 37 d7 05 d7  	lui	a4, 0xd705d
+     3fc: 63 14 de 00  	bne	t3, a3, 0x404 <L16>
+     400: b3 02 c3 41  	sub	t0, t1, t3
+
+00000404 <L16>:
+     404: a3 0b b4 0e  	sb	a1, 0xf7(s0)
+     408: 03 13 04 08  	lh	t1, 0x80(s0)
+     40c: 93 e6 b7 36  	ori	a3, a5, 0x36b
+     410: 23 1f 54 00  	sh	t0, 0x1e(s0)
+     414: 13 c6 75 4c  	xori	a2, a1, 0x4c7
+     418: 93 3e 0e 7c  	sltiu	t4, t3, 0x7c0
+     41c: b3 56 f5 00  	srl	a3, a0, a5
+     420: b3 4e fe 00  	xor	t4, t3, a5
+     424: 33 de d7 40  	sra	t3, a5, a3
+     428: f3 95 03 34  	csrrw	a1, mscratch, t2
+     42c: 93 37 05 38  	sltiu	a5, a0, 0x380
+     430: b7 5e 40 c7  	lui	t4, 0xc7405
+     434: 03 06 c4 0d  	lb	a2, 0xdc(s0)
+     438: 03 27 c4 07  	lw	a4, 0x7c(s0)
+     43c: 83 5e 44 00  	lhu	t4, 0x4(s0)
+     440: 93 b3 6e 4b  	sltiu	t2, t4, 0x4b6
+     444: 23 22 64 00  	sw	t1, 0x4(s0)
+     448: 93 e6 7e 1b  	ori	a3, t4, 0x1b7
+     44c: 33 c7 e3 00  	xor	a4, t2, a4
+     450: 93 57 b3 01  	srli	a5, t1, 0x1b
+     454: b3 0e 57 40  	sub	t4, a4, t0
+     458: 33 f3 d6 01  	and	t1, a3, t4
+     45c: 83 45 54 03  	lbu	a1, 0x35(s0)
+     460: 37 e5 fa aa  	lui	a0, 0xaafae
+     464: b3 87 ce 40  	sub	a5, t4, a2
+     468: 93 d2 33 41  	srai	t0, t2, 0x13
+     46c: 83 45 b4 05  	lbu	a1, 0x5b(s0)
+     470: 83 16 e4 08  	lh	a3, 0x8e(s0)
+     474: 93 45 ce 28  	xori	a1, t3, 0x28c
+     478: 23 1a c4 0b  	sh	t3, 0xb4(s0)
+     47c: 33 8e c6 00  	add	t3, a3, a2
+     480: 6f 05 c0 00  	jal	a0, 0x48c <L17>
+     484: 33 7e c7 01  	and	t3, a4, t3
+     488: f3 13 0e 34  	csrrw	t2, mscratch, t3
+
+0000048c <L17>:
+     48c: 73 97 07 34  	csrrw	a4, mscratch, a5
+     490: 33 77 b6 00  	and	a4, a2, a1
+     494: 23 24 64 06  	sw	t1, 0x68(s0)
+     498: 23 1d 64 00  	sh	t1, 0x1a(s0)
+     49c: 33 17 73 00  	sll	a4, t1, t2
+     4a0: b3 32 d5 01  	sltu	t0, a0, t4
+     4a4: 33 2e c7 00  	slt	t3, a4, a2
+     4a8: 03 53 c4 09  	lhu	t1, 0x9c(s0)
+     4ac: 03 25 c4 0c  	lw	a0, 0xcc(s0)
+     4b0: b3 d6 a3 40  	sra	a3, t2, a0
+     4b4: 33 c7 c7 01  	xor	a4, a5, t3
+     4b8: 93 45 16 7e  	xori	a1, a2, 0x7e1
+     4bc: 03 13 a4 00  	lh	t1, 0xa(s0)
+     4c0: 33 07 d6 00  	add	a4, a2, a3
+     4c4: 63 44 d5 00  	blt	a0, a3, 0x4cc <L18>
+     4c8: f3 9e 03 34  	csrrw	t4, mscratch, t2
+
+000004cc <L18>:
+     4cc: 23 22 54 0c  	sw	t0, 0xc4(s0)
+     4d0: b3 22 de 00  	slt	t0, t3, a3
+     4d4: 33 87 be 40  	sub	a4, t4, a1
+     4d8: ef 02 80 00  	jal	t0, 0x4e0 <L19>
+     4dc: b7 d3 eb 15  	lui	t2, 0x15ebd
+
+000004e0 <L19>:
+     4e0: 73 93 06 34  	csrrw	t1, mscratch, a3
+     4e4: 33 87 7e 00  	add	a4, t4, t2
+     4e8: a3 04 a4 0a  	sb	a0, 0xa9(s0)
+     4ec: 93 ee 05 05  	ori	t4, a1, 0x50
+     4f0: 03 15 e4 00  	lh	a0, 0xe(s0)
+     4f4: 83 43 94 05  	lbu	t2, 0x59(s0)
+     4f8: 93 b7 2e 9f  	sltiu	a5, t4, -0x60e
+     4fc: ef 07 c0 00  	jal	a5, 0x508 <L20>
+     500: b7 37 26 d9  	lui	a5, 0xd9263
+     504: 73 93 05 34  	csrrw	t1, mscratch, a1
+
+00000508 <L20>:
+     508: 23 00 64 04  	sb	t1, 0x40(s0)
+     50c: b3 83 a2 40  	sub	t2, t0, a0
+     510: 63 84 d2 01  	beq	t0, t4, 0x518 <L21>
+     514: f3 17 07 34  	csrrw	a5, mscratch, a4
+
+00000518 <L21>:
+     518: 13 96 82 00  	slli	a2, t0, 0x8
+     51c: 37 d7 a3 41  	lui	a4, 0x41a3d
+     520: 63 78 57 00  	bgeu	a4, t0, 0x530 <L22>
+     524: 37 13 01 80  	lui	t1, 0x80011
+     528: 23 28 b4 00  	sw	a1, 0x10(s0)
+     52c: f3 92 05 34  	csrrw	t0, mscratch, a1
+
+00000530 <L22>:
+     530: 93 f5 f6 bb  	andi	a1, a3, -0x441
+     534: 63 44 d3 00  	blt	t1, a3, 0x53c <L23>
+     538: 13 16 96 01  	slli	a2, a2, 0x19
+
+0000053c <L23>:
+     53c: 73 1e 07 34  	csrrw	t3, mscratch, a4
+     540: b3 d7 c7 41  	sra	a5, a5, t3
+     544: a3 02 54 0e  	sb	t0, 0xe5(s0)
+     548: f3 25 00 34  	csrr	a1, mscratch
+     54c: 23 22 c4 0c  	sw	a2, 0xc4(s0)
+     550: 37 53 aa d1  	lui	t1, 0xd1aa5
+     554: 13 a3 d2 19  	slti	t1, t0, 0x19d
+     558: 23 08 f4 04  	sb	a5, 0x50(s0)
+     55c: 13 e6 85 26  	ori	a2, a1, 0x268
+     560: 23 01 f4 00  	sb	a5, 0x2(s0)
+     564: b7 53 5c a2  	lui	t2, 0xa25c5
+     568: 6f 06 c0 00  	jal	a2, 0x574 <L24>
+     56c: 83 05 a4 07  	lb	a1, 0x7a(s0)
+     570: 93 56 33 00  	srli	a3, t1, 0x3
+
+00000574 <L24>:
+     574: 33 27 be 00  	slt	a4, t3, a1
+     578: a3 0f c4 0b  	sb	t3, 0xbf(s0)
+     57c: 13 b6 66 1d  	sltiu	a2, a3, 0x1d6
+     580: 93 d7 a7 00  	srli	a5, a5, 0xa
+     584: b3 4e c5 01  	xor	t4, a0, t3
+     588: b3 83 c6 41  	sub	t2, a3, t3
+     58c: b3 87 be 40  	sub	a5, t4, a1
+     590: 23 20 b4 02  	sw	a1, 0x20(s0)
+     594: 83 4e 44 01  	lbu	t4, 0x14(s0)
+     598: 63 98 7e 00  	bne	t4, t2, 0x5a8 <L25>
+     59c: f3 12 0e 34  	csrrw	t0, mscratch, t3
+     5a0: 93 45 95 e6  	xori	a1, a0, -0x197
+     5a4: 83 16 24 07  	lh	a3, 0x72(s0)
+
+000005a8 <L25>:
+     5a8: 03 45 c4 0c  	lbu	a0, 0xcc(s0)
+     5ac: 93 95 c6 00  	slli	a1, a3, 0xc
+     5b0: b3 a6 e7 00  	slt	a3, a5, a4
+     5b4: b3 37 ce 01  	sltu	a5, t3, t3
+     5b8: 13 e7 22 e1  	ori	a4, t0, -0x1ee
+     5bc: f3 9e 02 34  	csrrw	t4, mscratch, t0
+     5c0: b7 05 90 a1  	lui	a1, 0xa1900
+     5c4: f3 27 00 34  	csrr	a5, mscratch
+     5c8: 83 45 64 08  	lbu	a1, 0x86(s0)
+     5cc: 93 26 9e 1d  	slti	a3, t3, 0x1d9
+     5d0: 93 17 87 00  	slli	a5, a4, 0x8
+     5d4: b7 a3 67 81  	lui	t2, 0x8167a
+     5d8: 83 0e 04 09  	lb	t4, 0x90(s0)
+     5dc: b3 d6 d5 01  	srl	a3, a1, t4
+     5e0: 63 f4 62 00  	bgeu	t0, t1, 0x5e8 <L26>
+     5e4: f3 96 05 34  	csrrw	a3, mscratch, a1
+
+000005e8 <L26>:
+     5e8: 93 5e 57 01  	srli	t4, a4, 0x15
+     5ec: 13 07 16 ca  	addi	a4, a2, -0x35f
+     5f0: 93 83 45 3c  	addi	t2, a1, 0x3c4
+     5f4: 63 e6 d5 00  	bltu	a1, a3, 0x600 <L27>
+     5f8: f3 95 06 34  	csrrw	a1, mscratch, a3
+     5fc: 03 06 64 0c  	lb	a2, 0xc6(s0)
+
+00000600 <L27>:
+     600: 6f 05 c0 00  	jal	a0, 0x60c <L28>
+     604: f3 96 06 34  	csrrw	a3, mscratch, a3
+     608: 33 f5 a3 00  	and	a0, t2, a0
+
+0000060c <L28>:
+     60c: 23 26 b4 04  	sw	a1, 0x4c(s0)
+     610: 93 96 be 00  	slli	a3, t4, 0xb
+     614: 63 84 c6 01  	beq	a3, t3, 0x61c <L29>
+     618: b7 87 00 d8  	lui	a5, 0xd8008
+
+0000061c <L29>:
+     61c: 13 b3 d7 56  	sltiu	t1, a5, 0x56d
+     620: 63 78 b3 00  	bgeu	t1, a1, 0x630 <L30>
+     624: b3 52 d5 41  	sra	t0, a0, t4
+     628: 03 03 b4 0a  	lb	t1, 0xab(s0)
+     62c: 93 37 47 49  	sltiu	a5, a4, 0x494
+
+00000630 <L30>:
+     630: 33 d3 d3 40  	sra	t1, t2, a3
+     634: 83 13 44 08  	lh	t2, 0x84(s0)
+     638: b3 25 d7 01  	slt	a1, a4, t4
+     63c: 63 66 c5 01  	bltu	a0, t3, 0x648 <L31>
+     640: 73 93 02 34  	csrrw	t1, mscratch, t0
+     644: 23 0c d4 05  	sb	t4, 0x58(s0)
+
+00000648 <L31>:
+     648: ef 05 80 00  	jal	a1, 0x650 <L32>
+     64c: 37 c7 87 99  	lui	a4, 0x9987c
+
+00000650 <L32>:
+     650: 23 26 a4 08  	sw	a0, 0x8c(s0)
+     654: b3 e6 73 00  	or	a3, t2, t2
+     658: b3 d7 ce 01  	srl	a5, t4, t3
+     65c: ef 02 80 00  	jal	t0, 0x664 <L33>
+     660: f3 95 05 34  	csrrw	a1, mscratch, a1
+
+00000664 <L33>:
+     664: 93 55 d7 00  	srli	a1, a4, 0xd
+     668: 13 57 55 41  	srai	a4, a0, 0x15
+     66c: 33 7e f7 00  	and	t3, a4, a5
+     670: 33 a6 77 00  	slt	a2, a5, t2
+     674: 03 16 e4 09  	lh	a2, 0x9e(s0)
+     678: 13 d3 83 00  	srli	t1, t2, 0x8
+     67c: 03 13 24 0a  	lh	t1, 0xa2(s0)
+     680: b7 52 1b 58  	lui	t0, 0x581b5
+     684: 03 1e 24 03  	lh	t3, 0x32(s0)
+     688: 93 d5 46 41  	srai	a1, a3, 0x14
+     68c: b3 05 ae 00  	add	a1, t3, a0
+     690: b3 e5 de 01  	or	a1, t4, t4
+     694: 73 26 00 34  	csrr	a2, mscratch
+     698: b3 a6 62 00  	slt	a3, t0, t1
+     69c: 13 f3 55 c9  	andi	t1, a1, -0x36b
+     6a0: 03 26 44 02  	lw	a2, 0x24(s0)
+     6a4: b3 05 a6 40  	sub	a1, a2, a0
+     6a8: 33 86 62 00  	add	a2, t0, t1
+     6ac: 33 d6 ae 00  	srl	a2, t4, a0
+     6b0: 0f 00 f0 0f  	fence
+     6b4: 93 01 10 00  	li	gp, 0x1
+     6b8: 93 08 d0 05  	li	a7, 0x5d
+     6bc: 13 05 00 00  	li	a0, 0x0
+     6c0: 73 00 00 00  	ecall
+     6c4: 63 10 30 02  	bne	zero, gp, 0x6e4 <pass>
+
+000006c8 <fail>:
+     6c8: 0f 00 f0 0f  	fence
+     6cc: 63 80 01 00  	beqz	gp, 0x6cc <fail+0x4>
+     6d0: 93 91 11 00  	slli	gp, gp, 0x1
+     6d4: 93 e1 11 00  	ori	gp, gp, 0x1
+     6d8: 93 08 d0 05  	li	a7, 0x5d
+     6dc: 13 85 01 00  	mv	a0, gp
+     6e0: 73 00 00 00  	ecall
+
+000006e4 <pass>:
+     6e4: 0f 00 f0 0f  	fence
+     6e8: 93 01 10 00  	li	gp, 0x1
+     6ec: 93 08 d0 05  	li	a7, 0x5d
+     6f0: 13 05 00 00  	li	a0, 0x0
+     6f4: 73 00 00 00  	ecall
+     6f8: 73 10 00 c0  	unimp

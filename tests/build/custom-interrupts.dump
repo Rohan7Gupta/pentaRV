@@ -1,0 +1,249 @@
+
+custom-interrupts.elf:	file format elf32-littleriscv
+
+Disassembly of section .text.init:
+
+00000000 <_start>:
+       0: 6f 00 40 05  	j	0x54 <reset_vector>
+
+00000004 <trap_vector>:
+       4: 73 2f 20 34  	csrr	t5, mcause
+       8: 93 0f 80 00  	li	t6, 0x8
+       c: 63 0a ff 03  	beq	t5, t6, 0x40 <write_tohost>
+      10: 93 0f 90 00  	li	t6, 0x9
+      14: 63 06 ff 03  	beq	t5, t6, 0x40 <write_tohost>
+      18: 93 0f b0 00  	li	t6, 0xb
+      1c: 63 02 ff 03  	beq	t5, t6, 0x40 <write_tohost>
+      20: 17 0f 00 00  	auipc	t5, 0x0
+      24: 13 0f 0f fe  	addi	t5, t5, -0x20
+      28: 63 04 0f 00  	beqz	t5, 0x30 <trap_vector+0x2c>
+      2c: 67 00 0f 00  	jr	t5
+      30: 73 2f 20 34  	csrr	t5, mcause
+      34: 63 54 0f 00  	bgez	t5, 0x3c <other_exception>
+      38: 6f 00 40 00  	j	0x3c <other_exception>
+
+0000003c <other_exception>:
+      3c: 93 e1 91 53  	ori	gp, gp, 0x539
+
+00000040 <write_tohost>:
+      40: 17 ff 03 00  	auipc	t5, 0x3f
+      44: 23 20 3f fc  	sw	gp, -0x40(t5)
+      48: 17 ff 03 00  	auipc	t5, 0x3f
+      4c: 23 2e 0f fa  	sw	zero, -0x44(t5)
+      50: 6f f0 1f ff  	j	0x40 <write_tohost>
+
+00000054 <reset_vector>:
+      54: 93 00 00 00  	li	ra, 0x0
+      58: 13 01 00 00  	li	sp, 0x0
+      5c: 93 01 00 00  	li	gp, 0x0
+      60: 13 02 00 00  	li	tp, 0x0
+      64: 93 02 00 00  	li	t0, 0x0
+      68: 13 03 00 00  	li	t1, 0x0
+      6c: 93 03 00 00  	li	t2, 0x0
+      70: 13 04 00 00  	li	s0, 0x0
+      74: 93 04 00 00  	li	s1, 0x0
+      78: 13 05 00 00  	li	a0, 0x0
+      7c: 93 05 00 00  	li	a1, 0x0
+      80: 13 06 00 00  	li	a2, 0x0
+      84: 93 06 00 00  	li	a3, 0x0
+      88: 13 07 00 00  	li	a4, 0x0
+      8c: 93 07 00 00  	li	a5, 0x0
+      90: 13 08 00 00  	li	a6, 0x0
+      94: 93 08 00 00  	li	a7, 0x0
+      98: 13 09 00 00  	li	s2, 0x0
+      9c: 93 09 00 00  	li	s3, 0x0
+      a0: 13 0a 00 00  	li	s4, 0x0
+      a4: 93 0a 00 00  	li	s5, 0x0
+      a8: 13 0b 00 00  	li	s6, 0x0
+      ac: 93 0b 00 00  	li	s7, 0x0
+      b0: 13 0c 00 00  	li	s8, 0x0
+      b4: 93 0c 00 00  	li	s9, 0x0
+      b8: 13 0d 00 00  	li	s10, 0x0
+      bc: 93 0d 00 00  	li	s11, 0x0
+      c0: 13 0e 00 00  	li	t3, 0x0
+      c4: 93 0e 00 00  	li	t4, 0x0
+      c8: 13 0f 00 00  	li	t5, 0x0
+      cc: 93 0f 00 00  	li	t6, 0x0
+      d0: 73 25 40 f1  	csrr	a0, mhartid
+      d4: 63 10 05 00  	bnez	a0, 0xd4 <reset_vector+0x80>
+      d8: 97 02 00 00  	auipc	t0, 0x0
+      dc: 93 82 02 01  	addi	t0, t0, 0x10
+      e0: 73 90 52 30  	csrw	mtvec, t0
+      e4: 73 50 44 74  	csrwi	0x744, 0x8
+      e8: 97 02 00 00  	auipc	t0, 0x0
+      ec: 93 82 02 01  	addi	t0, t0, 0x10
+      f0: 73 90 52 30  	csrw	mtvec, t0
+      f4: 73 50 00 18  	csrwi	satp, 0x0
+      f8: 97 02 00 00  	auipc	t0, 0x0
+      fc: 93 82 02 02  	addi	t0, t0, 0x20
+     100: 73 90 52 30  	csrw	mtvec, t0
+     104: b7 02 00 80  	lui	t0, 0x80000
+     108: 93 82 f2 ff  	addi	t0, t0, -0x1
+     10c: 73 90 02 3b  	csrw	pmpaddr0, t0
+     110: 93 02 f0 01  	li	t0, 0x1f
+     114: 73 90 02 3a  	csrw	pmpcfg0, t0
+     118: 73 50 40 30  	csrwi	mie, 0x0
+     11c: 97 02 00 00  	auipc	t0, 0x0
+     120: 93 82 42 01  	addi	t0, t0, 0x14
+     124: 73 90 52 30  	csrw	mtvec, t0
+     128: 73 50 20 30  	csrwi	medeleg, 0x0
+     12c: 73 50 30 30  	csrwi	mideleg, 0x0
+     130: 93 01 00 00  	li	gp, 0x0
+     134: 97 02 00 00  	auipc	t0, 0x0
+     138: 93 82 02 ed  	addi	t0, t0, -0x130
+     13c: 73 90 52 30  	csrw	mtvec, t0
+     140: 13 05 10 00  	li	a0, 0x1
+     144: 13 15 f5 01  	slli	a0, a0, 0x1f
+     148: 63 4c 05 00  	bltz	a0, 0x160 <reset_vector+0x10c>
+     14c: 0f 00 f0 0f  	fence
+     150: 93 01 10 00  	li	gp, 0x1
+     154: 93 08 d0 05  	li	a7, 0x5d
+     158: 13 05 00 00  	li	a0, 0x0
+     15c: 73 00 00 00  	ecall
+     160: 97 02 00 00  	auipc	t0, 0x0
+     164: 93 82 02 ea  	addi	t0, t0, -0x160
+     168: 63 8a 02 00  	beqz	t0, 0x17c <reset_vector+0x128>
+     16c: 73 90 52 10  	csrw	stvec, t0
+     170: b7 b2 00 00  	lui	t0, 0xb
+     174: 93 82 92 10  	addi	t0, t0, 0x109
+     178: 73 90 22 30  	csrw	medeleg, t0
+     17c: 73 50 00 30  	csrwi	mstatus, 0x0
+     180: 13 05 30 00  	li	a0, 0x3
+     184: 13 15 b5 00  	slli	a0, a0, 0xb
+     188: 73 20 05 30  	csrs	mstatus, a0
+     18c: 97 02 00 00  	auipc	t0, 0x0
+     190: 93 82 42 01  	addi	t0, t0, 0x14
+     194: 73 90 12 34  	csrw	mepc, t0
+     198: 73 25 40 f1  	csrr	a0, mhartid
+     19c: 73 00 20 30  	mret
+     1a0: 97 02 00 00  	auipc	t0, 0x0
+     1a4: 93 82 c2 13  	addi	t0, t0, 0x13c
+     1a8: 73 90 52 30  	csrw	mtvec, t0
+     1ac: 37 04 00 02  	lui	s0, 0x2000
+     1b0: b7 44 00 02  	lui	s1, 0x2004
+     1b4: 93 01 20 00  	li	gp, 0x2
+     1b8: 13 09 00 00  	li	s2, 0x0
+     1bc: 93 02 10 00  	li	t0, 0x1
+     1c0: 23 20 54 00  	sw	t0, 0x0(s0)
+     1c4: 73 60 44 30  	csrsi	mie, 0x8
+     1c8: 13 00 00 00  	nop
+     1cc: 73 00 50 10  	wfi
+     1d0: 13 00 00 00  	nop
+     1d4: 63 1c 09 0c  	bnez	s2, 0x2ac <fail>
+     1d8: f3 22 40 34  	csrr	t0, mip
+     1dc: 93 f2 82 00  	andi	t0, t0, 0x8
+     1e0: 63 86 02 0c  	beqz	t0, 0x2ac <fail>
+     1e4: 93 01 30 00  	li	gp, 0x3
+     1e8: 73 60 04 30  	csrsi	mstatus, 0x8
+
+000001ec <sw_ret>:
+     1ec: 93 02 10 00  	li	t0, 0x1
+     1f0: 63 1e 59 0a  	bne	s2, t0, 0x2ac <fail>
+     1f4: b7 02 00 80  	lui	t0, 0x80000
+     1f8: 93 82 32 00  	addi	t0, t0, 0x3
+     1fc: 63 98 59 0a  	bne	s3, t0, 0x2ac <fail>
+     200: 97 02 00 00  	auipc	t0, 0x0
+     204: 93 82 c2 fe  	addi	t0, t0, -0x14
+     208: 63 12 5a 0a  	bne	s4, t0, 0x2ac <fail>
+     20c: f3 22 00 30  	csrr	t0, mstatus
+     210: 93 f2 82 00  	andi	t0, t0, 0x8
+     214: 63 8c 02 08  	beqz	t0, 0x2ac <fail>
+     218: 93 01 40 00  	li	gp, 0x4
+     21c: 73 70 04 30  	csrci	mstatus, 0x8
+     220: 73 70 44 30  	csrci	mie, 0x8
+     224: 93 02 00 08  	li	t0, 0x80
+     228: 73 a0 42 30  	csrs	mie, t0
+     22c: 23 a0 04 00  	sw	zero, 0x0(s1)
+     230: 23 a2 04 00  	sw	zero, 0x4(s1)
+     234: 73 60 04 30  	csrsi	mstatus, 0x8
+
+00000238 <tm_ret>:
+     238: 93 02 20 00  	li	t0, 0x2
+     23c: 63 18 59 06  	bne	s2, t0, 0x2ac <fail>
+     240: b7 02 00 80  	lui	t0, 0x80000
+     244: 93 82 72 00  	addi	t0, t0, 0x7
+     248: 63 92 59 06  	bne	s3, t0, 0x2ac <fail>
+     24c: 97 02 00 00  	auipc	t0, 0x0
+     250: 93 82 c2 fe  	addi	t0, t0, -0x14
+     254: 63 1c 5a 04  	bne	s4, t0, 0x2ac <fail>
+     258: 93 01 50 00  	li	gp, 0x5
+     25c: 73 70 04 30  	csrci	mstatus, 0x8
+     260: 97 02 00 00  	auipc	t0, 0x0
+     264: 93 82 02 0e  	addi	t0, t0, 0xe0
+     268: 93 e2 12 00  	ori	t0, t0, 0x1
+     26c: 73 90 52 30  	csrw	mtvec, t0
+     270: 23 a2 04 00  	sw	zero, 0x4(s1)
+     274: 73 60 04 30  	csrsi	mstatus, 0x8
+
+00000278 <vec_ret>:
+     278: 93 02 30 00  	li	t0, 0x3
+     27c: 63 18 59 02  	bne	s2, t0, 0x2ac <fail>
+     280: 93 02 70 00  	li	t0, 0x7
+     284: 63 94 5a 02  	bne	s5, t0, 0x2ac <fail>
+     288: 93 01 60 00  	li	gp, 0x6
+     28c: 93 02 00 08  	li	t0, 0x80
+     290: 63 1e 5b 00  	bne	s6, t0, 0x2ac <fail>
+     294: 73 70 04 30  	csrci	mstatus, 0x8
+     298: 73 10 40 30  	csrw	mie, zero
+     29c: 97 02 00 00  	auipc	t0, 0x0
+     2a0: 93 82 82 d6  	addi	t0, t0, -0x298
+     2a4: 73 90 52 30  	csrw	mtvec, t0
+     2a8: 63 10 30 02  	bne	zero, gp, 0x2c8 <pass>
+
+000002ac <fail>:
+     2ac: 0f 00 f0 0f  	fence
+     2b0: 63 80 01 00  	beqz	gp, 0x2b0 <fail+0x4>
+     2b4: 93 91 11 00  	slli	gp, gp, 0x1
+     2b8: 93 e1 11 00  	ori	gp, gp, 0x1
+     2bc: 93 08 d0 05  	li	a7, 0x5d
+     2c0: 13 85 01 00  	mv	a0, gp
+     2c4: 73 00 00 00  	ecall
+
+000002c8 <pass>:
+     2c8: 0f 00 f0 0f  	fence
+     2cc: 93 01 10 00  	li	gp, 0x1
+     2d0: 93 08 d0 05  	li	a7, 0x5d
+     2d4: 13 05 00 00  	li	a0, 0x0
+     2d8: 73 00 00 00  	ecall
+
+000002dc <irq_direct>:
+     2dc: 73 23 20 34  	csrr	t1, mcause
+     2e0: e3 52 03 d2  	bgez	t1, 0x4 <trap_vector>
+     2e4: 13 09 19 00  	addi	s2, s2, 0x1
+     2e8: f3 29 20 34  	csrr	s3, mcause
+     2ec: 73 2a 10 34  	csrr	s4, mepc
+     2f0: 73 2b 00 30  	csrr	s6, mstatus
+     2f4: 13 7b 8b 08  	andi	s6, s6, 0x88
+     2f8: 37 03 00 80  	lui	t1, 0x80000
+     2fc: 13 03 33 00  	addi	t1, t1, 0x3
+     300: 63 88 69 00  	beq	s3, t1, 0x310 <irq_direct+0x34>
+     304: 13 03 f0 ff  	li	t1, -0x1
+     308: 23 a2 64 00  	sw	t1, 0x4(s1)
+     30c: 73 00 20 30  	mret
+     310: 23 20 04 00  	sw	zero, 0x0(s0)
+     314: 73 00 20 30  	mret
+     318: 13 00 00 00  	nop
+     31c: 13 00 00 00  	nop
+     320: 13 00 00 00  	nop
+     324: 13 00 00 00  	nop
+     328: 13 00 00 00  	nop
+     32c: 13 00 00 00  	nop
+     330: 13 00 00 00  	nop
+     334: 13 00 00 00  	nop
+     338: 13 00 00 00  	nop
+     33c: 13 00 00 00  	nop
+
+00000340 <vec_table>:
+     340: 6f f0 5f cc  	j	0x4 <trap_vector>
+     344: 6f f0 9f f6  	j	0x2ac <fail>
+     348: 6f f0 5f f6  	j	0x2ac <fail>
+     34c: 6f f0 1f f6  	j	0x2ac <fail>
+     350: 6f f0 df f5  	j	0x2ac <fail>
+     354: 6f f0 9f f5  	j	0x2ac <fail>
+     358: 6f f0 5f f5  	j	0x2ac <fail>
+     35c: 93 0a 70 00  	li	s5, 0x7
+     360: 13 09 19 00  	addi	s2, s2, 0x1
+     364: 13 03 f0 ff  	li	t1, -0x1
+     368: 23 a2 64 00  	sw	t1, 0x4(s1)
+     36c: 73 00 20 30  	mret
+     370: 73 10 00 c0  	unimp
