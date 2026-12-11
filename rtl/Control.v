@@ -19,6 +19,7 @@ module Control (
     output reg         usesRs1D,
     output reg         usesRs2D,
 
+    output reg         IsMulDivD,      // RV32M instruction (result from muldiv.v)
     output reg         IsCsrD,         // csrrw/s/c(i): result produced in MEM
     output reg         CsrWriteD,      // the CSR instruction writes its CSR
     output reg         IsMretD,
@@ -44,6 +45,7 @@ module Control (
         immSelD   = `IMM_I;
         usesRs1D  = 1'b0;
         usesRs2D  = 1'b0;
+        IsMulDivD = 1'b0;
         IsCsrD    = 1'b0;
         CsrWriteD = 1'b0;
         IsMretD   = 1'b0;
@@ -125,7 +127,9 @@ module Control (
                 usesRs2D  = 1'b1;
                 SrcBSelD  = `SRCB_RS2;
                 ALUopD    = {funct7[5], funct3};
-                if (funct7 == 7'b0100000) begin
+                if (funct7 == 7'b0000001) begin                 // RV32M
+                    IsMulDivD = 1'b1;
+                end else if (funct7 == 7'b0100000) begin
                     if (funct3 != 3'b000 && funct3 != 3'b101) IllegalD = 1'b1;
                 end else if (funct7 != 7'b0000000) begin
                     IllegalD = 1'b1;
@@ -170,6 +174,7 @@ module Control (
             MemWriteD = 1'b0;
             PCBranchD = 1'b0;
             JALRD     = 1'b0;
+            IsMulDivD = 1'b0;
             IsCsrD    = 1'b0;
             CsrWriteD = 1'b0;
             IsMretD   = 1'b0;

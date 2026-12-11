@@ -21,6 +21,9 @@ jobs:
       - name: RTL regression (every test must pass and match the ISS trace)
         run: make -C sim regress
 
+      - name: RTL regression with the fixed-latency divider (DIV_FAST=0)
+        run: make -C sim regress DIV_FAST=0
+
       - name: Verilator lint
         run: make -C sim lint
         continue-on-error: true   # advisory until the warnings are cleaned up

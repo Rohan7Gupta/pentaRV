@@ -14,7 +14,7 @@ model:
 make -C sim prog PROG=../sw/demo/demo
 ```
 
-Expected: `PASS (7436 cycles, 5854 instructions, CPI 1.27)` followed by
+Expected: `PASS (7437 cycles, 5854 instructions, CPI 1.27)` followed by
 `match (5854 lines)`. The cycle count is a prediction from a cycle-level model
 of the pipeline; the instruction count and trace are exact.
 
@@ -25,5 +25,6 @@ editing `main.c` (needs `clang`, `lld` and `llvm`):
 sw/demo/build.sh
 ```
 
-Programs run bare-metal: no C library, no multiply/divide instructions yet
-(RV32I only), stack below 0x3F000, and the result reported through `tohost`.
+Programs run bare-metal: no C library, RV32IM (so `*`, `/` and `%` compile to
+hardware instructions), stack below 0x3F000, and the result reported through
+`tohost`.

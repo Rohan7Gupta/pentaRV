@@ -2,7 +2,7 @@
 """PentaRV reference model: an instruction-set simulator (ISS) for the
 architecture the RTL implements.
 
-Architecture: RV32I + Zicsr + Zifencei, machine mode only, 256 KiB RAM at 0x0,
+Architecture: RV32IM + Zicsr + Zifencei, machine mode only, 256 KiB RAM at 0x0,
 CLINT-style timer at 0x0200_0000. This file is the executable specification:
 the RTL must produce the same commit log for every test (see tools/tracediff.py).
 
@@ -30,7 +30,7 @@ CSR = dict(
     cycle=0xC00, time=0xC01, instret=0xC02, cycleh=0xC80, timeh=0xC81,
     instreth=0xC82, mvendorid=0xF11, marchid=0xF12, mimpid=0xF13, mhartid=0xF14,
 )
-MISA_VALUE = 0x40000100          # MXL=1 (RV32), extension I
+MISA_VALUE = 0x40001100          # MXL=1 (RV32), extensions I and M
 MSTATUS_MIE, MSTATUS_MPIE = 1 << 3, 1 << 7
 MSTATUS_MPP = 3 << 11            # hardwired to M
 MIE_MASK = (1 << 3) | (1 << 7) | (1 << 11)   # MSIE, MTIE, MEIE
@@ -355,6 +355,37 @@ class Hart:
                     result = sext(a, 32) >> sh
                 else:
                     raise illegal
+            result &= MASK32
+        elif op == 0x33 and f7 == 0x01:                    # RV32M
+            sa, sb = sext(a, 32), sext(b, 32)
+            if f3 == 0:
+                result = a * b
+            elif f3 == 1:
+                result = (sa * sb) >> 32
+            elif f3 == 2:
+                result = (sa * b) >> 32
+            elif f3 == 3:
+                result = (a * b) >> 32
+            elif f3 == 4:                                  # div
+                if b == 0:
+                    result = MASK32
+                elif sa == -2**31 and sb == -1:
+                    result = a
+                else:
+                    q = abs(sa) // abs(sb)
+                    result = -q if (sa < 0) != (sb < 0) else q
+            elif f3 == 5:                                  # divu
+                result = MASK32 if b == 0 else a // b
+            elif f3 == 6:                                  # rem
+                if b == 0:
+                    result = a
+                elif sa == -2**31 and sb == -1:
+                    result = 0
+                else:
+                    r = abs(sa) % abs(sb)
+                    result = -r if sa < 0 else r
+            else:                                          # remu
+                result = a if b == 0 else a % b
             result &= MASK32
         elif op == 0x33:                                   # OP
             if f7 not in (0, 0x20) or (f7 == 0x20 and f3 not in (0, 5)):
