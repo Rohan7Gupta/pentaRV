@@ -1,0 +1,204 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 836" width="1600" height="836" font-family="Helvetica, Arial, sans-serif">
+<defs><marker id="aD" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#24292f"/></marker><marker id="aF" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#0969da"/></marker><marker id="aR" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#cf222e"/></marker><marker id="aC" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#8250df"/></marker></defs>
+<rect width="1600" height="836" fill="white"/>
+<text x="24" y="34" font-size="20" text-anchor="start" fill="#1f2328" font-weight="bold">PentaRV datapath: 5-stage RV32IM pipeline, machine mode</text>
+<text x="150" y="112" font-size="18" text-anchor="middle" fill="#57606a" font-weight="bold">IF</text>
+<text x="445" y="112" font-size="18" text-anchor="middle" fill="#57606a" font-weight="bold">ID</text>
+<text x="795" y="112" font-size="18" text-anchor="middle" fill="#57606a" font-weight="bold">EX</text>
+<text x="1145" y="112" font-size="18" text-anchor="middle" fill="#57606a" font-weight="bold">MEM</text>
+<text x="1420" y="112" font-size="18" text-anchor="middle" fill="#57606a" font-weight="bold">WB</text>
+<rect x="290" y="165" width="14" height="455" rx="3" fill="#d0d7de" stroke="#1f2328" stroke-width="1.2"/>
+<text x="297" y="157" font-size="12" text-anchor="middle" fill="#1f2328" font-weight="bold">IF/ID</text>
+<rect x="590" y="165" width="14" height="455" rx="3" fill="#d0d7de" stroke="#1f2328" stroke-width="1.2"/>
+<text x="597" y="157" font-size="12" text-anchor="middle" fill="#1f2328" font-weight="bold">ID/EX</text>
+<rect x="990" y="165" width="14" height="455" rx="3" fill="#d0d7de" stroke="#1f2328" stroke-width="1.2"/>
+<text x="997" y="157" font-size="12" text-anchor="middle" fill="#1f2328" font-weight="bold">EX/MEM</text>
+<rect x="1290" y="165" width="14" height="455" rx="3" fill="#d0d7de" stroke="#1f2328" stroke-width="1.2"/>
+<text x="1297" y="157" font-size="12" text-anchor="middle" fill="#1f2328" font-weight="bold">MEM/WB</text>
+<polygon points="60,250 86,260 86,350 60,360" fill="white" stroke="#1f2328" stroke-width="1.5"/>
+<text x="64" y="281.5" font-size="10" text-anchor="start" fill="#57606a" font-weight="normal">M</text>
+<text x="64" y="309.0" font-size="10" text-anchor="start" fill="#57606a" font-weight="normal">E</text>
+<text x="64" y="336.5" font-size="10" text-anchor="start" fill="#57606a" font-weight="normal">+4</text>
+<text x="73.0" y="244" font-size="11" text-anchor="middle" fill="#57606a" font-weight="normal">next PC</text>
+<rect x="110" y="275" width="60" height="60" rx="6" fill="#f6f8fa" stroke="#1f2328" stroke-width="1.5"/>
+<text x="140.0" y="297" font-size="14" text-anchor="middle" fill="#1f2328" font-weight="bold">PC</text>
+<rect x="190" y="245" width="90" height="120" rx="6" fill="#f6f8fa" stroke="#1f2328" stroke-width="1.5"/>
+<text x="235.0" y="267" font-size="14" text-anchor="middle" fill="#1f2328" font-weight="bold">Instr</text>
+<text x="235.0" y="285" font-size="12" text-anchor="middle" fill="#57606a" font-weight="normal">memory</text>
+<text x="235.0" y="301" font-size="12" text-anchor="middle" fill="#57606a" font-weight="normal">(RAM port)</text>
+<rect x="190" y="400" width="70" height="40" rx="6" fill="#f6f8fa" stroke="#1f2328" stroke-width="1.5"/>
+<text x="225.0" y="422" font-size="14" text-anchor="middle" fill="#1f2328" font-weight="bold">PC + 4</text>
+<path d="M86 305 L108 305" fill="none" stroke="#24292f" stroke-width="1.5" marker-end="url(#aD)"/>
+<path d="M170 305 L188 305" fill="none" stroke="#24292f" stroke-width="1.5" marker-end="url(#aD)"/>
+<circle cx="178" cy="305" r="3" fill="#24292f"/>
+<path d="M178 305 L178 420 L188 420" fill="none" stroke="#24292f" stroke-width="1.5" marker-end="url(#aD)"/>
+<path d="M260 420 L270 420 L270 470 L44 470 L44 335 L58 335" fill="none" stroke="#24292f" stroke-width="1.5" marker-end="url(#aD)"/>
+<path d="M280 305 L288 305" fill="none" stroke="#24292f" stroke-width="1.5" marker-end="url(#aD)"/>
+<circle cx="178" cy="380" r="3" fill="#24292f"/>
+<path d="M178 380 L288 380" fill="none" stroke="#24292f" stroke-width="1.5" marker-end="url(#aD)"/>
+<text x="232" y="375" font-size="11" text-anchor="middle" fill="#57606a" font-weight="normal">PC</text>
+<rect x="340" y="150" width="160" height="70" rx="6" fill="#f6f8fa" stroke="#1f2328" stroke-width="1.5"/>
+<text x="420.0" y="172" font-size="14" text-anchor="middle" fill="#1f2328" font-weight="bold">Control</text>
+<text x="420.0" y="190" font-size="12" text-anchor="middle" fill="#57606a" font-weight="normal">decode, legality check</text>
+<rect x="340" y="232" width="160" height="44" rx="6" fill="#f6f8fa" stroke="#1f2328" stroke-width="1.5"/>
+<text x="420.0" y="254" font-size="13" text-anchor="middle" fill="#1f2328" font-weight="bold">ID exceptions</text>
+<text x="420" y="268" font-size="10" text-anchor="middle" fill="#57606a" font-weight="normal">illegal, ecall, ebreak, fetch fault</text>
+<rect x="360" y="300" width="140" height="120" rx="6" fill="#f6f8fa" stroke="#1f2328" stroke-width="1.5"/>
+<text x="430.0" y="322" font-size="14" text-anchor="middle" fill="#1f2328" font-weight="bold">Register file</text>
+<text x="430.0" y="340" font-size="12" text-anchor="middle" fill="#57606a" font-weight="normal">rs1, rs2 read</text>
+<text x="430.0" y="356" font-size="12" text-anchor="middle" fill="#57606a" font-weight="normal">write on rising edge</text>
+<text x="430.0" y="372" font-size="12" text-anchor="middle" fill="#57606a" font-weight="normal">WB bypass, x0 = 0</text>
+<rect x="360" y="450" width="140" height="60" rx="6" fill="#f6f8fa" stroke="#1f2328" stroke-width="1.5"/>
+<text x="430.0" y="472" font-size="14" text-anchor="middle" fill="#1f2328" font-weight="bold">immGen</text>
+<text x="430.0" y="490" font-size="12" text-anchor="middle" fill="#57606a" font-weight="normal">I S B U J Z</text>
+<path d="M304 305 L320 305 L320 185 L338 185" fill="none" stroke="#24292f" stroke-width="1.5" marker-end="url(#aD)"/>
+<circle cx="320" cy="305" r="3" fill="#24292f"/>
+<path d="M320 305 L358 305" fill="none" stroke="#24292f" stroke-width="1.5" marker-end="url(#aD)"/>
+<path d="M320 305 L320 480 L358 480" fill="none" stroke="#24292f" stroke-width="1.5" marker-end="url(#aD)"/>
+<path d="M320 254 L338 254" fill="none" stroke="#24292f" stroke-width="1.5" marker-end="url(#aD)"/>
+<circle cx="320" cy="254" r="3" fill="#24292f"/>
+<path d="M500 185 L588 185" fill="none" stroke="#8250df" stroke-width="1.5" marker-end="url(#aC)"/>
+<text x="545" y="178" font-size="11" text-anchor="middle" fill="#8250df" font-weight="normal">controls</text>
+<path d="M500 254 L588 254" fill="none" stroke="#cf222e" stroke-width="1.5" marker-end="url(#aR)"/>
+<text x="545" y="247" font-size="11" text-anchor="middle" fill="#cf222e" font-weight="normal">exc, cause</text>
+<path d="M500 330 L588 330" fill="none" stroke="#24292f" stroke-width="1.5" marker-end="url(#aD)"/>
+<text x="545" y="323" font-size="11" text-anchor="middle" fill="#57606a" font-weight="normal">rs1 value</text>
+<path d="M500 412 L588 412" fill="none" stroke="#24292f" stroke-width="1.5" marker-end="url(#aD)"/>
+<text x="545" y="405" font-size="11" text-anchor="middle" fill="#57606a" font-weight="normal">rs2 value</text>
+<path d="M500 480 L588 480" fill="none" stroke="#24292f" stroke-width="1.5" marker-end="url(#aD)"/>
+<text x="545" y="473" font-size="11" text-anchor="middle" fill="#57606a" font-weight="normal">imm</text>
+<path d="M304 380 L310 380 L310 560 L588 560" fill="none" stroke="#24292f" stroke-width="1.5" marker-end="url(#aD)"/>
+<text x="545" y="553" font-size="11" text-anchor="middle" fill="#57606a" font-weight="normal">PC</text>
+<polygon points="640,312 666,322 666,374 640,384" fill="white" stroke="#1f2328" stroke-width="1.5"/>
+<text x="644" y="334.0" font-size="10" text-anchor="start" fill="#57606a" font-weight="normal">RF</text>
+<text x="644" y="352.0" font-size="10" text-anchor="start" fill="#57606a" font-weight="normal">WB</text>
+<text x="644" y="370.0" font-size="10" text-anchor="start" fill="#57606a" font-weight="normal">MEM</text>
+<text x="653.0" y="306" font-size="11" text-anchor="middle" fill="#57606a" font-weight="normal">ForwardA</text>
+<polygon points="640,394 666,404 666,456 640,466" fill="white" stroke="#1f2328" stroke-width="1.5"/>
+<text x="644" y="416.0" font-size="10" text-anchor="start" fill="#57606a" font-weight="normal">RF</text>
+<text x="644" y="434.0" font-size="10" text-anchor="start" fill="#57606a" font-weight="normal">WB</text>
+<text x="644" y="452.0" font-size="10" text-anchor="start" fill="#57606a" font-weight="normal">MEM</text>
+<text x="653" y="480" font-size="11" text-anchor="middle" fill="#57606a" font-weight="normal">ForwardB</text>
+<polygon points="710,270 736,280 736,340 710,350" fill="white" stroke="#1f2328" stroke-width="1.5"/>
+<text x="714" y="294.0" font-size="10" text-anchor="start" fill="#57606a" font-weight="normal">rs1</text>
+<text x="714" y="314.0" font-size="10" text-anchor="start" fill="#57606a" font-weight="normal">PC</text>
+<text x="714" y="334.0" font-size="10" text-anchor="start" fill="#57606a" font-weight="normal">0</text>
+<text x="723.0" y="264" font-size="11" text-anchor="middle" fill="#57606a" font-weight="normal">srcA</text>
+<polygon points="710,380 736,390 736,460 710,470" fill="white" stroke="#1f2328" stroke-width="1.5"/>
+<text x="714" y="402.0" font-size="10" text-anchor="start" fill="#57606a" font-weight="normal">rs2</text>
+<text x="714" y="420.0" font-size="10" text-anchor="start" fill="#57606a" font-weight="normal">imm</text>
+<text x="714" y="438.0" font-size="10" text-anchor="start" fill="#57606a" font-weight="normal">4</text>
+<text x="714" y="456.0" font-size="10" text-anchor="start" fill="#57606a" font-weight="normal">0</text>
+<text x="723.0" y="374" font-size="11" text-anchor="middle" fill="#57606a" font-weight="normal">srcB</text>
+<polygon points="780,270 840,300 840,430 780,460 780,385 795,365 780,345" fill="#f6f8fa" stroke="#1f2328" stroke-width="1.5"/>
+<text x="818" y="370" font-size="14" text-anchor="middle" fill="#1f2328" font-weight="bold">ALU</text>
+<rect x="760" y="488" width="130" height="60" rx="6" fill="#ddf4ff" stroke="#0969da" stroke-width="1.5"/>
+<text x="825.0" y="510" font-size="14" text-anchor="middle" fill="#1f2328" font-weight="bold">muldiv</text>
+<text x="825.0" y="528" font-size="12" text-anchor="middle" fill="#57606a" font-weight="normal">mul 1 cycle, div 1-33</text>
+<rect x="760" y="566" width="130" height="44" rx="6" fill="#f6f8fa" stroke="#1f2328" stroke-width="1.5"/>
+<text x="825.0" y="588" font-size="13" text-anchor="middle" fill="#1f2328" font-weight="bold">target</text>
+<text x="825" y="602" font-size="10" text-anchor="middle" fill="#57606a" font-weight="normal">PC or rs1 + imm</text>
+<polygon points="920,330 946,340 946,480 920,490" fill="white" stroke="#1f2328" stroke-width="1.5"/>
+<text x="924" y="387.3333333333333" font-size="10" text-anchor="start" fill="#57606a" font-weight="normal">ALU</text>
+<text x="924" y="440.6666666666667" font-size="10" text-anchor="start" fill="#57606a" font-weight="normal">M</text>
+<text x="933.0" y="324" font-size="11" text-anchor="middle" fill="#57606a" font-weight="normal">result</text>
+<rect x="900" y="200" width="44" height="30" rx="4" fill="white" stroke="#1f2328" stroke-width="1.5"/>
+<text x="922" y="220" font-size="11" text-anchor="middle" fill="#1f2328" font-weight="bold">AND</text>
+<path d="M604 330 L638 330" fill="none" stroke="#24292f" stroke-width="1.5" marker-end="url(#aD)"/>
+<path d="M604 412 L638 412" fill="none" stroke="#24292f" stroke-width="1.5" marker-end="url(#aD)"/>
+<path d="M666 348 L690 348 L690 290 L708 290" fill="none" stroke="#24292f" stroke-width="1.5" marker-end="url(#aD)"/>
+<path d="M666 430 L690 430 L690 398 L708 398" fill="none" stroke="#24292f" stroke-width="1.5" marker-end="url(#aD)"/>
+<path d="M604 560 L700 560 L700 310 L708 310" fill="none" stroke="#24292f" stroke-width="1.5" marker-end="url(#aD)"/>
+<path d="M604 480 L696 480 L696 416 L708 416" fill="none" stroke="#24292f" stroke-width="1.5" marker-end="url(#aD)"/>
+<path d="M736 310 L778 310" fill="none" stroke="#24292f" stroke-width="1.5" marker-end="url(#aD)"/>
+<path d="M736 425 L778 425" fill="none" stroke="#24292f" stroke-width="1.5" marker-end="url(#aD)"/>
+<circle cx="680" cy="348" r="3" fill="#24292f"/>
+<path d="M680 348 L680 505 L758 505" fill="none" stroke="#24292f" stroke-width="1.5" marker-end="url(#aD)"/>
+<circle cx="684" cy="430" r="3" fill="#24292f"/>
+<path d="M684 430 L684 530 L758 530" fill="none" stroke="#24292f" stroke-width="1.5" marker-end="url(#aD)"/>
+<path d="M840 365 L918 365" fill="none" stroke="#24292f" stroke-width="1.5" marker-end="url(#aD)"/>
+<text x="880" y="358" font-size="11" text-anchor="middle" fill="#57606a" font-weight="normal">aluOut</text>
+<path d="M890 518 L905 518 L905 455 L918 455" fill="none" stroke="#24292f" stroke-width="1.5" marker-end="url(#aD)"/>
+<path d="M840 300 L870 300 L870 222 L898 222" fill="none" stroke="#8250df" stroke-width="1.5" marker-end="url(#aC)"/>
+<text x="874" y="262" font-size="10" text-anchor="start" fill="#8250df" font-weight="normal">branch</text>
+<path d="M604 185 L880 185 L880 208 L898 208" fill="none" stroke="#8250df" stroke-width="1.5" marker-end="url(#aC)"/>
+<text x="800" y="178" font-size="10" text-anchor="middle" fill="#8250df" font-weight="normal">PCBranchE</text>
+<path d="M946 410 L988 410" fill="none" stroke="#24292f" stroke-width="1.5" marker-end="url(#aD)"/>
+<circle cx="684" cy="530" r="3" fill="#24292f"/>
+<path d="M684 530 L684 556 L970 556 L970 470 L988 470" fill="none" stroke="#24292f" stroke-width="1.5" marker-end="url(#aD)"/>
+<text x="900" y="552" font-size="10" text-anchor="start" fill="#57606a" font-weight="normal">store data</text>
+<path d="M890 588 L960 588" fill="none" stroke="#cf222e" stroke-width="1.5"/>
+<path d="M944 215 L960 215" fill="none" stroke="#cf222e" stroke-width="1.5"/>
+<path d="M960 215 V 588" fill="none" stroke="#cf222e" stroke-width="1.5"/>
+<circle cx="960" cy="215" r="3" fill="#cf222e"/>
+<path d="M960 215 L960 80 L32 80 L32 305 L58 305" fill="none" stroke="#cf222e" stroke-width="1.5" marker-end="url(#aR)"/>
+<text x="500" y="74" font-size="12" text-anchor="middle" fill="#cf222e" font-weight="normal">PCsrcE, PCtargetE: taken branch or jump (flushes IF/ID, ID/EX)</text>
+<text x="762" y="632" font-size="10" text-anchor="start" fill="#0969da" font-weight="normal">busy: hold IF, ID, EX; bubbles into MEM</text>
+<rect x="1030" y="140" width="220" height="70" rx="6" fill="#fff1f0" stroke="#cf222e" stroke-width="1.5"/>
+<text x="1140.0" y="162" font-size="14" text-anchor="middle" fill="#1f2328" font-weight="bold">Commit / trap logic</text>
+<text x="1140.0" y="180" font-size="12" text-anchor="middle" fill="#57606a" font-weight="normal">exceptions, interrupts, mret</text>
+<rect x="1030" y="230" width="220" height="80" rx="6" fill="#f6f8fa" stroke="#1f2328" stroke-width="1.5"/>
+<text x="1140.0" y="252" font-size="14" text-anchor="middle" fill="#1f2328" font-weight="bold">CSR file</text>
+<text x="1140.0" y="270" font-size="12" text-anchor="middle" fill="#57606a" font-weight="normal">machine CSRs, counters</text>
+<text x="1140.0" y="286" font-size="12" text-anchor="middle" fill="#57606a" font-weight="normal">mtvec, mepc, mcause...</text>
+<rect x="1060" y="340" width="160" height="120" rx="6" fill="#f6f8fa" stroke="#1f2328" stroke-width="1.5"/>
+<text x="1140.0" y="362" font-size="14" text-anchor="middle" fill="#1f2328" font-weight="bold">Data memory</text>
+<text x="1140.0" y="380" font-size="12" text-anchor="middle" fill="#57606a" font-weight="normal">RAM + CLINT</text>
+<text x="1140.0" y="396" font-size="12" text-anchor="middle" fill="#57606a" font-weight="normal">byte lanes, write mask</text>
+<text x="1140.0" y="412" font-size="12" text-anchor="middle" fill="#57606a" font-weight="normal">misaligned / fault exc</text>
+<path d="M1004 410 L1058 410" fill="none" stroke="#24292f" stroke-width="1.5" marker-end="url(#aD)"/>
+<text x="1030" y="403" font-size="11" text-anchor="middle" fill="#57606a" font-weight="normal">addr</text>
+<path d="M1004 470 L1020 470 L1020 440 L1058 440" fill="none" stroke="#24292f" stroke-width="1.5" marker-end="url(#aD)"/>
+<circle cx="1012" cy="410" r="3" fill="#24292f"/>
+<path d="M1012 410 L1012 520 L1288 520" fill="none" stroke="#24292f" stroke-width="1.5" marker-end="url(#aD)"/>
+<text x="1150" y="513" font-size="11" text-anchor="middle" fill="#57606a" font-weight="normal">ALUoutM</text>
+<path d="M1004 254 L1018 254 L1018 175 L1028 175" fill="none" stroke="#cf222e" stroke-width="1.5" marker-end="url(#aR)"/>
+<circle cx="1012" cy="290" r="3" fill="#24292f"/>
+<path d="M1012 410 L1012 290 L1028 290" fill="none" stroke="#24292f" stroke-width="1.5" marker-end="url(#aD)"/>
+<path d="M1250 270 L1270 270 L1270 500 L1288 500" fill="none" stroke="#24292f" stroke-width="1.5" marker-end="url(#aD)"/>
+<path d="M1220 400 L1288 400" fill="none" stroke="#24292f" stroke-width="1.5" marker-end="url(#aD)"/>
+<text x="1255" y="393" font-size="10" text-anchor="middle" fill="#57606a" font-weight="normal">load data</text>
+<path d="M1240 140 L1240 60 L40 60 L40 275 L58 275" fill="none" stroke="#cf222e" stroke-width="1.5" marker-end="url(#aR)"/>
+<text x="640" y="54" font-size="12" text-anchor="middle" fill="#cf222e" font-weight="normal">redirectM, redirectPCM: trap vector or mepc (flushes IF/ID, ID/EX, EX/MEM)</text>
+<text x="1140" y="225" font-size="10" text-anchor="start" fill="#1f2328" font-weight="normal"></text>
+<rect x="1330" y="360" width="110" height="80" rx="6" fill="#f6f8fa" stroke="#1f2328" stroke-width="1.5"/>
+<text x="1385.0" y="382" font-size="14" text-anchor="middle" fill="#1f2328" font-weight="bold">Load align</text>
+<text x="1385.0" y="400" font-size="12" text-anchor="middle" fill="#57606a" font-weight="normal">byte / half</text>
+<text x="1385.0" y="416" font-size="12" text-anchor="middle" fill="#57606a" font-weight="normal">sign or zero</text>
+<polygon points="1470,360 1496,370 1496,510 1470,520" fill="white" stroke="#1f2328" stroke-width="1.5"/>
+<text x="1474" y="417.3333333333333" font-size="10" text-anchor="start" fill="#57606a" font-weight="normal">load</text>
+<text x="1474" y="470.6666666666667" font-size="10" text-anchor="start" fill="#57606a" font-weight="normal">ALU/CSR</text>
+<text x="1483.0" y="354" font-size="11" text-anchor="middle" fill="#57606a" font-weight="normal">result</text>
+<path d="M1304 400 L1328 400" fill="none" stroke="#24292f" stroke-width="1.5" marker-end="url(#aD)"/>
+<path d="M1440 400 L1468 400" fill="none" stroke="#24292f" stroke-width="1.5" marker-end="url(#aD)"/>
+<path d="M1304 510 L1468 510" fill="none" stroke="#24292f" stroke-width="1.5" marker-end="url(#aD)"/>
+<path d="M1496 440 L1540 440 L1540 720 L345 720 L345 405 L358 405" fill="none" stroke="#24292f" stroke-width="1.5" marker-end="url(#aD)"/>
+<text x="1540" y="432" font-size="12" text-anchor="start" fill="#1f2328" font-weight="bold">resultW</text>
+<text x="1160" y="714" font-size="11" text-anchor="middle" fill="#57606a" font-weight="normal">write rd (rdW, resultW)</text>
+<path d="M1012 520 L1012 660 L620 660 L620 448 L638 448" fill="none" stroke="#0969da" stroke-width="1.5" marker-end="url(#aF)"/>
+<path d="M620 448 L620 366 L638 366" fill="none" stroke="#0969da" stroke-width="1.5" marker-end="url(#aF)"/>
+<circle cx="620" cy="448" r="3" fill="#0969da"/>
+<text x="820" y="654" font-size="11" text-anchor="middle" fill="#0969da" font-weight="normal">forward from MEM (Forward = 10)</text>
+<circle cx="1540" cy="690" r="3" fill="#24292f"/>
+<path d="M1540 690 L628 690 L628 430 L638 430" fill="none" stroke="#0969da" stroke-width="1.5" marker-end="url(#aF)"/>
+<path d="M628 430 L628 348 L638 348" fill="none" stroke="#0969da" stroke-width="1.5" marker-end="url(#aF)"/>
+<circle cx="628" cy="430" r="3" fill="#0969da"/>
+<text x="1160" y="684" font-size="11" text-anchor="middle" fill="#0969da" font-weight="normal">forward from WB (Forward = 01)</text>
+<rect x="290" y="760" width="1014" height="56" rx="8" fill="#f6f8fa" stroke="#1f2328" stroke-width="1.5"/>
+<text x="797" y="784" font-size="14" text-anchor="middle" fill="#1f2328" font-weight="bold">Hazard unit (hazard.v)</text>
+<text x="797" y="804" font-size="12" text-anchor="middle" fill="#57606a" font-weight="normal">ForwardAE / ForwardBE  ·  load-use stall  ·  divide stall (busy)  ·  stallF, stallD, stallE  ·  flushD, flushE, flushM</text>
+<path d="M297 758 L297 622" fill="none" stroke="#8250df" stroke-width="1.2" stroke-dasharray="4 3" marker-end="url(#aC)"/>
+<path d="M597 758 L597 622" fill="none" stroke="#8250df" stroke-width="1.2" stroke-dasharray="4 3" marker-end="url(#aC)"/>
+<path d="M997 758 L997 622" fill="none" stroke="#8250df" stroke-width="1.2" stroke-dasharray="4 3" marker-end="url(#aC)"/>
+<path d="M1297 758 L1297 622" fill="none" stroke="#8250df" stroke-width="1.2" stroke-dasharray="4 3" marker-end="url(#aC)"/>
+<path d="M288 788 L140 788 L140 337" fill="none" stroke="#8250df" stroke-width="1.2" stroke-dasharray="4 3" marker-end="url(#aC)"/>
+<text x="146" y="650" font-size="11" text-anchor="start" fill="#8250df" font-weight="normal">stallF (PC enable)</text>
+<line x1="1330" y1="190" x2="1360" y2="190" stroke="#24292f" stroke-width="2"/>
+<text x="1368" y="194" font-size="12" text-anchor="start" fill="#57606a" font-weight="normal">data</text>
+<line x1="1330" y1="208" x2="1360" y2="208" stroke="#8250df" stroke-width="2"/>
+<text x="1368" y="212" font-size="12" text-anchor="start" fill="#57606a" font-weight="normal">control</text>
+<line x1="1330" y1="226" x2="1360" y2="226" stroke="#0969da" stroke-width="2"/>
+<text x="1368" y="230" font-size="12" text-anchor="start" fill="#57606a" font-weight="normal">forwarding, M-extension</text>
+<line x1="1330" y1="244" x2="1360" y2="244" stroke="#cf222e" stroke-width="2"/>
+<text x="1368" y="248" font-size="12" text-anchor="start" fill="#57606a" font-weight="normal">exceptions, redirects</text>
+</svg>
