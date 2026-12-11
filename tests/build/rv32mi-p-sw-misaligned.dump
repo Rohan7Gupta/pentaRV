@@ -1,0 +1,207 @@
+
+/home/claude/rohan7gupta/pentarv/tests/build/rv32mi-p-sw-misaligned.elf:	file format elf32-littleriscv
+
+Disassembly of section .text.init:
+
+00000000 <_start>:
+       0: 6f 00 40 05  	j	0x54 <reset_vector>
+
+00000004 <trap_vector>:
+       4: 73 2f 20 34  	csrr	t5, mcause
+       8: 93 0f 80 00  	li	t6, 0x8
+       c: 63 0a ff 03  	beq	t5, t6, 0x40 <write_tohost>
+      10: 93 0f 90 00  	li	t6, 0x9
+      14: 63 06 ff 03  	beq	t5, t6, 0x40 <write_tohost>
+      18: 93 0f b0 00  	li	t6, 0xb
+      1c: 63 02 ff 03  	beq	t5, t6, 0x40 <write_tohost>
+      20: 17 0f 00 00  	auipc	t5, 0x0
+      24: 13 0f 4f 29  	addi	t5, t5, 0x294
+      28: 63 04 0f 00  	beqz	t5, 0x30 <trap_vector+0x2c>
+      2c: 67 00 0f 00  	jr	t5
+      30: 73 2f 20 34  	csrr	t5, mcause
+      34: 63 54 0f 00  	bgez	t5, 0x3c <other_exception>
+      38: 6f 00 40 00  	j	0x3c <other_exception>
+
+0000003c <other_exception>:
+      3c: 93 e1 91 53  	ori	gp, gp, 0x539
+
+00000040 <write_tohost>:
+      40: 17 ff 03 00  	auipc	t5, 0x3f
+      44: 23 20 3f fc  	sw	gp, -0x40(t5)
+      48: 17 ff 03 00  	auipc	t5, 0x3f
+      4c: 23 2e 0f fa  	sw	zero, -0x44(t5)
+      50: 6f f0 1f ff  	j	0x40 <write_tohost>
+
+00000054 <reset_vector>:
+      54: 93 00 00 00  	li	ra, 0x0
+      58: 13 01 00 00  	li	sp, 0x0
+      5c: 93 01 00 00  	li	gp, 0x0
+      60: 13 02 00 00  	li	tp, 0x0
+      64: 93 02 00 00  	li	t0, 0x0
+      68: 13 03 00 00  	li	t1, 0x0
+      6c: 93 03 00 00  	li	t2, 0x0
+      70: 13 04 00 00  	li	s0, 0x0
+      74: 93 04 00 00  	li	s1, 0x0
+      78: 13 05 00 00  	li	a0, 0x0
+      7c: 93 05 00 00  	li	a1, 0x0
+      80: 13 06 00 00  	li	a2, 0x0
+      84: 93 06 00 00  	li	a3, 0x0
+      88: 13 07 00 00  	li	a4, 0x0
+      8c: 93 07 00 00  	li	a5, 0x0
+      90: 13 08 00 00  	li	a6, 0x0
+      94: 93 08 00 00  	li	a7, 0x0
+      98: 13 09 00 00  	li	s2, 0x0
+      9c: 93 09 00 00  	li	s3, 0x0
+      a0: 13 0a 00 00  	li	s4, 0x0
+      a4: 93 0a 00 00  	li	s5, 0x0
+      a8: 13 0b 00 00  	li	s6, 0x0
+      ac: 93 0b 00 00  	li	s7, 0x0
+      b0: 13 0c 00 00  	li	s8, 0x0
+      b4: 93 0c 00 00  	li	s9, 0x0
+      b8: 13 0d 00 00  	li	s10, 0x0
+      bc: 93 0d 00 00  	li	s11, 0x0
+      c0: 13 0e 00 00  	li	t3, 0x0
+      c4: 93 0e 00 00  	li	t4, 0x0
+      c8: 13 0f 00 00  	li	t5, 0x0
+      cc: 93 0f 00 00  	li	t6, 0x0
+      d0: 73 25 40 f1  	csrr	a0, mhartid
+      d4: 63 10 05 00  	bnez	a0, 0xd4 <reset_vector+0x80>
+      d8: 97 02 00 00  	auipc	t0, 0x0
+      dc: 93 82 02 01  	addi	t0, t0, 0x10
+      e0: 73 90 52 30  	csrw	mtvec, t0
+      e4: 73 50 44 74  	csrwi	0x744, 0x8
+      e8: 97 02 00 00  	auipc	t0, 0x0
+      ec: 93 82 02 01  	addi	t0, t0, 0x10
+      f0: 73 90 52 30  	csrw	mtvec, t0
+      f4: 73 50 00 18  	csrwi	satp, 0x0
+      f8: 97 02 00 00  	auipc	t0, 0x0
+      fc: 93 82 02 02  	addi	t0, t0, 0x20
+     100: 73 90 52 30  	csrw	mtvec, t0
+     104: b7 02 00 80  	lui	t0, 0x80000
+     108: 93 82 f2 ff  	addi	t0, t0, -0x1
+     10c: 73 90 02 3b  	csrw	pmpaddr0, t0
+     110: 93 02 f0 01  	li	t0, 0x1f
+     114: 73 90 02 3a  	csrw	pmpcfg0, t0
+     118: 73 50 40 30  	csrwi	mie, 0x0
+     11c: 97 02 00 00  	auipc	t0, 0x0
+     120: 93 82 42 01  	addi	t0, t0, 0x14
+     124: 73 90 52 30  	csrw	mtvec, t0
+     128: 73 50 20 30  	csrwi	medeleg, 0x0
+     12c: 73 50 30 30  	csrwi	mideleg, 0x0
+     130: 93 01 00 00  	li	gp, 0x0
+     134: 97 02 00 00  	auipc	t0, 0x0
+     138: 93 82 02 ed  	addi	t0, t0, -0x130
+     13c: 73 90 52 30  	csrw	mtvec, t0
+     140: 13 05 10 00  	li	a0, 0x1
+     144: 13 15 f5 01  	slli	a0, a0, 0x1f
+     148: 63 4c 05 00  	bltz	a0, 0x160 <reset_vector+0x10c>
+     14c: 0f 00 f0 0f  	fence
+     150: 93 01 10 00  	li	gp, 0x1
+     154: 93 08 d0 05  	li	a7, 0x5d
+     158: 13 05 00 00  	li	a0, 0x0
+     15c: 73 00 00 00  	ecall
+     160: 97 02 00 00  	auipc	t0, 0x0
+     164: 93 82 02 ea  	addi	t0, t0, -0x160
+     168: 63 8a 02 00  	beqz	t0, 0x17c <reset_vector+0x128>
+     16c: 73 90 52 10  	csrw	stvec, t0
+     170: b7 b2 00 00  	lui	t0, 0xb
+     174: 93 82 92 10  	addi	t0, t0, 0x109
+     178: 73 90 22 30  	csrw	medeleg, t0
+     17c: 73 50 00 30  	csrwi	mstatus, 0x0
+     180: 13 05 30 00  	li	a0, 0x3
+     184: 13 15 b5 00  	slli	a0, a0, 0xb
+     188: 73 20 05 30  	csrs	mstatus, a0
+     18c: 97 02 00 00  	auipc	t0, 0x0
+     190: 93 82 42 01  	addi	t0, t0, 0x14
+     194: 73 90 12 34  	csrw	mepc, t0
+     198: 73 25 40 f1  	csrr	a0, mhartid
+     19c: 73 00 20 30  	mret
+
+000001a0 <test_2>:
+     1a0: 93 01 20 00  	li	gp, 0x2
+     1a4: 17 01 00 00  	auipc	sp, 0x0
+     1a8: 13 01 c1 15  	addi	sp, sp, 0x15c
+     1ac: b7 50 34 12  	lui	ra, 0x12345
+     1b0: 93 80 80 67  	addi	ra, ra, 0x678
+     1b4: 97 07 00 00  	auipc	a5, 0x0
+     1b8: 93 87 47 01  	addi	a5, a5, 0x14
+     1bc: 23 20 11 00  	sw	ra, 0x0(sp)
+     1c0: 03 27 01 00  	lw	a4, 0x0(sp)
+     1c4: 6f 00 80 00  	j	0x1cc <test_2+0x2c>
+     1c8: 13 87 00 00  	mv	a4, ra
+     1cc: b7 53 34 12  	lui	t2, 0x12345
+     1d0: 93 83 83 67  	addi	t2, t2, 0x678
+     1d4: 63 18 77 0a  	bne	a4, t2, 0x284 <fail>
+
+000001d8 <test_3>:
+     1d8: 93 01 30 00  	li	gp, 0x3
+     1dc: 17 01 00 00  	auipc	sp, 0x0
+     1e0: 13 01 41 12  	addi	sp, sp, 0x124
+     1e4: b7 e0 bc 9a  	lui	ra, 0x9abce
+     1e8: 93 80 00 ef  	addi	ra, ra, -0x110
+     1ec: 97 07 00 00  	auipc	a5, 0x0
+     1f0: 93 87 47 01  	addi	a5, a5, 0x14
+     1f4: a3 20 11 00  	sw	ra, 0x1(sp)
+     1f8: 03 27 11 00  	lw	a4, 0x1(sp)
+     1fc: 6f 00 80 00  	j	0x204 <test_3+0x2c>
+     200: 13 87 00 00  	mv	a4, ra
+     204: b7 e3 bc 9a  	lui	t2, 0x9abce
+     208: 93 83 03 ef  	addi	t2, t2, -0x110
+     20c: 63 1c 77 06  	bne	a4, t2, 0x284 <fail>
+
+00000210 <test_4>:
+     210: 93 01 40 00  	li	gp, 0x4
+     214: 17 01 00 00  	auipc	sp, 0x0
+     218: 13 01 c1 0e  	addi	sp, sp, 0xec
+     21c: b7 c0 ad de  	lui	ra, 0xdeadc
+     220: 93 80 f0 ee  	addi	ra, ra, -0x111
+     224: 97 07 00 00  	auipc	a5, 0x0
+     228: 93 87 47 01  	addi	a5, a5, 0x14
+     22c: 23 21 11 00  	sw	ra, 0x2(sp)
+     230: 03 27 21 00  	lw	a4, 0x2(sp)
+     234: 6f 00 80 00  	j	0x23c <test_4+0x2c>
+     238: 13 87 00 00  	mv	a4, ra
+     23c: b7 c3 ad de  	lui	t2, 0xdeadc
+     240: 93 83 f3 ee  	addi	t2, t2, -0x111
+     244: 63 10 77 04  	bne	a4, t2, 0x284 <fail>
+
+00000248 <test_5>:
+     248: 93 01 50 00  	li	gp, 0x5
+     24c: 17 01 00 00  	auipc	sp, 0x0
+     250: 13 01 41 0b  	addi	sp, sp, 0xb4
+     254: b7 00 ed fe  	lui	ra, 0xfeed0
+     258: 93 80 10 01  	addi	ra, ra, 0x11
+     25c: 97 07 00 00  	auipc	a5, 0x0
+     260: 93 87 47 01  	addi	a5, a5, 0x14
+     264: a3 21 11 00  	sw	ra, 0x3(sp)
+     268: 03 27 31 00  	lw	a4, 0x3(sp)
+     26c: 6f 00 80 00  	j	0x274 <test_5+0x2c>
+     270: 13 87 00 00  	mv	a4, ra
+     274: b7 03 ed fe  	lui	t2, 0xfeed0
+     278: 93 83 13 01  	addi	t2, t2, 0x11
+     27c: 63 14 77 00  	bne	a4, t2, 0x284 <fail>
+     280: 63 10 30 02  	bne	zero, gp, 0x2a0 <pass>
+
+00000284 <fail>:
+     284: 0f 00 f0 0f  	fence
+     288: 63 80 01 00  	beqz	gp, 0x288 <fail+0x4>
+     28c: 93 91 11 00  	slli	gp, gp, 0x1
+     290: 93 e1 11 00  	ori	gp, gp, 0x1
+     294: 93 08 d0 05  	li	a7, 0x5d
+     298: 13 85 01 00  	mv	a0, gp
+     29c: 73 00 00 00  	ecall
+
+000002a0 <pass>:
+     2a0: 0f 00 f0 0f  	fence
+     2a4: 93 01 10 00  	li	gp, 0x1
+     2a8: 93 08 d0 05  	li	a7, 0x5d
+     2ac: 13 05 00 00  	li	a0, 0x0
+     2b0: 73 00 00 00  	ecall
+
+000002b4 <mtvec_handler>:
+     2b4: 93 02 60 00  	li	t0, 0x6
+     2b8: 73 23 20 34  	csrr	t1, mcause
+     2bc: e3 94 62 fc  	bne	t0, t1, 0x284 <fail>
+     2c0: 73 90 17 34  	csrw	mepc, a5
+     2c4: 73 00 20 30  	mret
+     2c8: 73 10 00 c0  	unimp

@@ -1,46 +1,214 @@
-# rv32i 5 Stage Pipeline Core
-## by Rohan Gupta
-### RV32I
+# PentaRV
 
-### memory
-####Unified memory byte accesible (little endian)
-i.e for word access, memory in multiples of 4, for half word access, memory in multiples of 2
+**A 5-stage pipelined RISC-V processor core in Verilog (RV32I + Zicsr + Zifencei, machine mode)**
 
-256kB memory
-0-8 kB code memory
-8 - 16 kB vector table + reserve 
-16kB+ data memory
+![Language](https://img.shields.io/badge/HDL-Verilog--2005-blue)
+![ISA](https://img.shields.io/badge/ISA-RV32I__Zicsr__Zifencei-orange)
+![Simulator](https://img.shields.io/badge/sim-Icarus%20Verilog-lightgrey)
+![License](https://img.shields.io/badge/license-Apache--2.0-green)
 
-### run make (debian) or mingw32-make (windows) in code directory
-- no fence as 1 hart system
-- 5 stage pipeline with hazard handling implemented
---- (note : need 1 nop if load immediately followed by R/I accessing same register)
-- ecall, ebreak end execution
-- csr implemented for exception and interrupt
---- csr manipulation instruction to be implemnted
-- exception handling implemented for cause 0 - 7 (defined in priviledged manual)
-- interrupt handling to be implmented
-- exception leads to IVT which contains ebreak and ends execution immediately (can be modified later)
-- mret to be implemented
-- plans to implement memory mapped IO
+PentaRV is a single-issue, in-order, 5-stage pipelined implementation of the RISC-V base integer ISA with machine-mode privileged support: precise exceptions, CSR instructions, `mret`, and timer, software and external interrupts. The microarchitecture follows the classic Harris & Harris pipeline, adapted from MIPS to RISC-V.
 
+The design is checked against an executable reference model. Every test produces a commit log from the RTL, and each line must match the log of a Python instruction-set simulator that implements the same architecture.
 
-## Architecture
-![architecture](https://github.com/Rohan7Gupta/pentaRV/blob/main/RV32%205-stage%20pipeline%20data-path%20(7).jpg)
+---
 
+## Table of Contents
 
+- [Features](#features)
+- [Microarchitecture](#microarchitecture)
+- [Memory Map](#memory-map)
+- [Traps and Interrupts](#traps-and-interrupts)
+- [Repository Layout](#repository-layout)
+- [Getting Started](#getting-started)
+- [Verification](#verification)
+- [Status](#status)
+- [Roadmap](#roadmap)
+- [References](#references)
+- [License](#license)
+
+---
+
+## Features
+
+- **ISA:** RV32I, Zicsr, Zifencei; machine mode only
+- **Pipeline:** IF, ID, EX, MEM, WB, with a valid bit per stage
+- **Hazards:**
+  - Full forwarding from EX/MEM and MEM/WB into EX
+  - One-cycle stall when an instruction needs a load result (or CSR read) from the instruction just before it
+  - Branches and jumps resolve in EX; two younger instructions are flushed when one is taken
+  - Register file writes are bypassed to reads in the same cycle
+- **Precise traps:** MEM is the commit point. Stores, CSR writes, `mret`, trap entry and interrupts all happen there, so a trapping or interrupted instruction never leaves partial side effects.
+- **CSRs:** `mstatus`, `misa`, `mie`, `mip`, `mtvec` (direct and vectored), `mscratch`, `mepc`, `mcause`, `mtval`, `mcountinhibit`, `mcycle[h]`, `minstret[h]`, `cycle[h]`, `time[h]`, `instret[h]`, `mvendorid`, `marchid`, `mimpid`, `mhartid`
+- **Timer:** CLINT-compatible `msip`, `mtimecmp` and `mtime` at the standard addresses
+
+## Microarchitecture
+
+![PentaRV 5-stage pipeline datapath (original version)](docs/datapath-v1.jpg)
+
+*The diagram shows the original datapath. The current design adds the CSR file and trap logic in MEM, and moves load alignment to WB.*
+
+| Stage | Module(s) | Responsibility |
+|-------|-----------|----------------|
+| **IF** | `pentarv_core.v` | PC register; next PC from PC+4, a branch/jump target (EX), or a trap vector / `mepc` (MEM) |
+| **ID** | `decoder.v`, `imm_gen.v`, `regfile.v` | Decode and legality check, immediates, register read; illegal instruction, `ecall` and `ebreak` exceptions |
+| **EX** | `alu.v`, `pentarv_core.v` | Forwarding, ALU, branch comparison, jump targets, misaligned-target exception |
+| **MEM** | `pentarv_core.v`, `csr_file.v` | Load/store access and exceptions, CSR read/write, trap entry, `mret`, interrupts: the commit point |
+| **WB** | `pentarv_core.v` | Load alignment and sign extension, register write |
+| — | `hazard_unit.v` | Load-use stall and flush control |
+| — | `pentarv_soc.v`, `ram.v`, `clint.v` | Memory, timer, address decoding |
+
+## Memory Map
+
+| Address range | Size | Region |
+|---------------|------|--------|
+| `0x0000_0000` – `0x0003_FFFF` | 256 KiB | RAM (code and data); execution starts at `0x0` |
+| `0x0200_0000` | 4 B | CLINT `msip` |
+| `0x0200_4000` – `0x0200_4007` | 8 B | CLINT `mtimecmp` |
+| `0x0200_BFF8` – `0x0200_BFFF` | 8 B | CLINT `mtime` (counts clock cycles) |
+
+Loads and stores must be naturally aligned; misaligned accesses trap. The CLINT accepts word accesses only. Any other address raises an access fault.
+
+## Traps and Interrupts
+
+| `mcause` | Event | Raised in |
+|----------|-------|-----------|
+| 0 | Instruction address misaligned (on the branch or jump) | EX |
+| 1 | Instruction access fault | IF |
+| 2 | Illegal instruction (`mtval` = instruction bits) | ID, or MEM for CSR accesses |
+| 3 | Breakpoint (`ebreak`) | ID |
+| 4 / 6 | Load / store address misaligned | MEM |
+| 5 / 7 | Load / store access fault | MEM |
+| 11 | Environment call from M-mode (`ecall`) | ID |
+| 0x8000_0003 | Machine software interrupt | MEM |
+| 0x8000_0007 | Machine timer interrupt | MEM |
+| 0x8000_000B | Machine external interrupt | MEM |
+
+Exceptions travel with their instruction and are taken when it reaches MEM. Interrupts are taken on the instruction in MEM, which does not execute; `mepc` points to it.
+
+## Repository Layout
+
+```
+pentaRV/
+├── rtl/                     synthesizable RTL
+│   ├── pentarv_core.v       pipeline, forwarding, commit logic
+│   ├── decoder.v  imm_gen.v  regfile.v  alu.v
+│   ├── hazard_unit.v        stalls and flushes
+│   ├── csr_file.v           machine-mode CSRs, traps, counters
+│   ├── pentarv_soc.v        core + RAM + CLINT
+│   ├── ram.v  clint.v
+│   └── pentarv_defines.vh
+├── tb/tb_top.v              testbench: loads a program, writes the commit log
+├── sim/Makefile             build, run, compare, regress, lint
+├── tests/
+│   ├── custom/              PentaRV-specific tests (CSRs, interrupts, hazards, random)
+│   ├── env/link.ld          link script for the memory map
+│   └── build/               prebuilt programs (.hex), disassembly, reference logs
+├── tools/
+│   ├── iss.py               reference instruction-set simulator
+│   ├── tracediff.py         compares RTL and ISS commit logs
+│   ├── regress.py           runs the whole suite
+│   ├── build_tests.sh       rebuilds tests/build
+│   ├── gen_random.py        random test generator
+│   └── elf2hex.py
+├── third_party/riscv-tests  official RISC-V tests (git submodule)
+├── docs/                    diagrams
+└── documents/               RISC-V specifications and reference material
+```
+
+## Getting Started
+
+### Prerequisites
+
+- [Icarus Verilog](https://steveicarus.github.io/iverilog/) 11 or newer, and Python 3
+- Optional: [GTKWave](https://gtkwave.sourceforge.net/) for waveforms, [Verilator](https://www.veripool.org/verilator/) for lint
+
+```bash
+sudo apt-get install iverilog gtkwave verilator     # Debian/Ubuntu
+```
+
+### Run the regression
+
+```bash
+git clone --recursive https://github.com/Rohan7Gupta/pentaRV.git
+cd pentaRV
+make -C sim regress
+```
+
+This runs every test in `tests/build` on the RTL and compares each commit log with the reference log. The prebuilt programs mean no RISC-V compiler is needed.
+
+### Other targets
+
+```bash
+make -C sim run  TEST=rv32ui-p-add     # one test; log in sim/build/<test>.rtl.log
+make -C sim diff TEST=rv32ui-p-add     # one test, compared line by line with the ISS
+make -C sim wave TEST=rv32ui-p-add     # one test with a VCD, opened in GTKWave
+make -C sim lint                       # Verilator lint
+```
+
+On Windows, use WSL or MSYS2 with the same commands.
+
+### Rebuilding the test programs
+
+`tools/build_tests.sh` rebuilds `tests/build` from the riscv-tests submodule and `tests/custom`. It needs clang with lld (any recent LLVM) or a RISC-V GNU toolchain (`riscv64-unknown-elf-gcc`).
+
+```bash
+git submodule update --init --recursive
+tools/build_tests.sh
+```
+
+## Verification
+
+| Layer | What it checks |
+|-------|----------------|
+| `tools/iss.py` | Executable specification of the architecture: RV32I, Zicsr, the CSR set, trap and interrupt rules, the memory map |
+| riscv-tests `rv32ui` (42 tests) | Every user-level instruction, including forwarding and load-use cases |
+| riscv-tests `rv32mi` (13 tests) | Illegal instructions, misaligned accesses and fetches, `ecall`/`ebreak`, counters |
+| `tests/custom` | `mscratch` read/modify/write, read-only and missing CSRs, software and timer interrupts in direct and vectored mode, hazards on load and CSR results, `minstret` and `mcountinhibit`, random programs |
+| `tools/tracediff.py` | Every committed instruction (PC, instruction, register write, memory access) and every trap must match the ISS exactly. Timing-dependent reads (`mcycle`, `time`, `mtime`) are not compared. |
+
+Not run, because PentaRV deliberately omits the feature: `rv32mi-breakpoint` (debug triggers), `rv32mi-pmpaddr` (PMP), `rv32mi-csr` (supervisor mode) and `rv32ui-ma_data` (misaligned accesses in hardware; PentaRV traps instead).
+
+## Status
+
+| Area | Status |
+|------|--------|
+| RV32I, Zicsr, Zifencei | ✅ |
+| Forwarding, load-use stall, branch flush | ✅ |
+| Precise exceptions, `ecall`, `ebreak`, `mret` | ✅ |
+| Timer, software and external interrupts; vectored `mtvec` | ✅ |
+| Counters (`mcycle`, `minstret`, `time`, `mcountinhibit`) | ✅ |
+| RV32M (multiply/divide) | 🚧 Next |
+| FPGA version (synchronous block RAM, UART, boot loader) | 🚧 Planned |
+| Xpai ML extension | 🚧 Planned |
+
+## Roadmap
+
+- [x] Load-use stall and single-driver hazard/flush logic
+- [x] Precise traps, Zicsr, `mret`, interrupts, counters
+- [x] Self-checking regression: riscv-tests, ISS trace comparison, CI
+- [ ] RV32M extension (single-cycle multiply, iterative divide)
+- [ ] FPGA-ready memories (synchronous block RAM), UART boot loader, board bring-up
+- [ ] Xpai ML instructions and accelerator
 
 ## References
-- based on Harris & Harris 5 stage pipeline MIPS architecture
-- The RISC-V Instruction Set Manual Volume I Unprivileged Architecture. Volume I: User-Level ISA Document Version 2.2
--- Editors: Andrew waterman, Krste Asanovic
-- The RISC-V Instruction Set Manual Volume II: Privileged Architecture Privileged Architecture Version 1.10 Document Version 1.10
---  Editors: Andrew Waterman, Krste Asanovic 
-- RISC-V Lectures by John's basement on youtube
-- LMARV-1 reboot by Robert Baruch
-- https://github.com/merldsu/RISCV_Pipeline_Core.git
-- https://github.com/Moo-osama/RISCV-verilog.git
-- swapforth/JI
-- https://luplab.gitlab.io/rvcodecjs/#q=xor+x10,+x10,+x11&abi=false&isa=RV32I
-- https://github.com/Fahad-Habib/RISC-V-Pipelined-Processor-with-CSR
 
+- D. M. Harris and S. L. Harris, *Digital Design and Computer Architecture: RISC-V Edition*, whose 5-stage pipeline this design follows
+- A. Waterman and K. Asanović (eds.), *The RISC-V Instruction Set Manual, Volume I: Unprivileged ISA*
+- A. Waterman and K. Asanović (eds.), *The RISC-V Instruction Set Manual, Volume II: Privileged Architecture*
+- [riscv-tests](https://github.com/riscv-software-src/riscv-tests), the official RISC-V ISA tests
+- J. Winans, *RISC-V Assembly Language Programming* (`documents/rvalp.pdf`), and John's Basement RISC-V lecture series (YouTube)
+- R. Baruch, *LMARV-1 reboot* video series
+- [rvcodec.js](https://luplab.gitlab.io/rvcodecjs/), a RISC-V instruction encoder/decoder
+- Related open-source cores used for reference:
+  - [merldsu/RISCV_Pipeline_Core](https://github.com/merldsu/RISCV_Pipeline_Core)
+  - [Moo-osama/RISCV-verilog](https://github.com/Moo-osama/RISCV-verilog)
+  - [Fahad-Habib/RISC-V-Pipelined-Processor-with-CSR](https://github.com/Fahad-Habib/RISC-V-Pipelined-Processor-with-CSR)
+
+## License
+
+Distributed under the Apache License 2.0. See [`LICENSE`](LICENSE). The riscv-tests submodule has its own license.
+
+## Author
+
+**Rohan Gupta**: [@Rohan7Gupta](https://github.com/Rohan7Gupta)
