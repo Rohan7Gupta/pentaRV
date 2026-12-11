@@ -50,11 +50,7 @@ The design is checked against an executable reference model. Every test produces
 
 Detailed version with every signal named: [`docs/datapath-detailed.svg`](docs/datapath-detailed.svg)
 
-
-### Original datapath (v1, RV32I)
-
-![PentaRV original RV32I datapath](docs/datapath-v1.jpg)
-
+Original hand-drawn RV32I datapath (v1): [`docs/datapath-v1.jpg`](docs/datapath-v1.jpg)
 
 ### Stages
 
@@ -126,10 +122,10 @@ pentaRV/
 │   ├── regress.py           runs the whole suite
 │   ├── build_tests.sh       rebuilds tests/build
 │   ├── gen_random.py        random test generator
-│   └── elf2hex.py
+│   ├── elf2hex.py
+│   └── diagrams/            scripts that draw the datapath diagrams
 ├── third_party/riscv-tests  official RISC-V tests (git submodule)
-├── docs/                    diagrams
-└── documents/               RISC-V specifications and reference material
+└── docs/                    datapath diagrams
 ```
 
 ## Getting Started
@@ -204,10 +200,9 @@ Two rules for writing tests that compare cleanly: self-modifying code must execu
 ## References
 
 - D. M. Harris and S. L. Harris, *Digital Design and Computer Architecture: RISC-V Edition*, whose 5-stage pipeline this design follows
-- A. Waterman and K. Asanović (eds.), *The RISC-V Instruction Set Manual, Volume I: Unprivileged ISA*
-- A. Waterman and K. Asanović (eds.), *The RISC-V Instruction Set Manual, Volume II: Privileged Architecture*
+- *The RISC-V Instruction Set Manual, Volume I: Unprivileged Architecture* and *Volume II: Privileged Architecture*, RISC-V International: [ratified versions](https://docs.riscv.org/reference/isa/), [source and releases](https://github.com/riscv/riscv-isa-manual)
 - [riscv-tests](https://github.com/riscv-software-src/riscv-tests), the official RISC-V ISA tests
-- J. Winans, *RISC-V Assembly Language Programming* (`documents/rvalp.pdf`), and John's Basement RISC-V lecture series (YouTube)
+- J. Winans, [*RISC-V Assembly Language Programming*](https://github.com/johnwinans/rvalp) (free PDF on the releases page), and John's Basement RISC-V lecture series (YouTube)
 - R. Baruch, *LMARV-1 reboot* video series
 - [rvcodec.js](https://luplab.gitlab.io/rvcodecjs/), a RISC-V instruction encoder/decoder
 - Divider early termination and fast paths (`rtl/muldiv.v`) follow published designs:
