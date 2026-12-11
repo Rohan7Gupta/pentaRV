@@ -1,0 +1,159 @@
+
+demo.elf:	file format elf32-littleriscv
+
+Disassembly of section .text.init:
+
+00000000 <_start>:
+       0: 37 f1 03 00  	lui	sp, 0x3f
+       4: 97 00 00 00  	auipc	ra, 0x0
+       8: e7 80 c0 0f  	jalr	0xfc(ra) <main>
+       c: 63 08 05 00  	beqz	a0, 0x1c <_start+0x1c>
+      10: 13 15 15 00  	slli	a0, a0, 0x1
+      14: 13 65 15 00  	ori	a0, a0, 0x1
+      18: 6f 00 80 00  	j	0x20 <_start+0x20>
+      1c: 13 05 10 00  	li	a0, 0x1
+      20: 97 f2 03 00  	auipc	t0, 0x3f
+      24: 93 82 02 fe  	addi	t0, t0, -0x20
+      28: 23 a0 a2 00  	sw	a0, 0x0(t0)
+      2c: 6f 00 00 00  	j	0x2c <_start+0x2c>
+
+Disassembly of section .text:
+
+00000100 <main>:
+     100: 37 05 00 00  	lui	a0, 0x0
+     104: 03 25 85 42  	lw	a0, 0x428(a0)
+     108: 63 00 05 0e  	beqz	a0, 0x1e8 <main+0xe8>
+     10c: 93 05 00 00  	li	a1, 0x0
+     110: 13 06 10 00  	li	a2, 0x1
+     114: 93 86 05 00  	mv	a3, a1
+     118: 93 05 06 00  	mv	a1, a2
+     11c: 13 05 f5 ff  	addi	a0, a0, -0x1
+     120: 33 86 c6 00  	add	a2, a3, a2
+     124: e3 18 05 fe  	bnez	a0, 0x114 <main+0x14>
+     128: 13 06 70 03  	li	a2, 0x37
+     12c: 13 05 10 00  	li	a0, 0x1
+     130: 63 9e c5 0a  	bne	a1, a2, 0x1ec <main+0xec>
+     134: 37 05 00 00  	lui	a0, 0x0
+     138: 83 25 c5 42  	lw	a1, 0x42c(a0)
+     13c: 13 05 20 00  	li	a0, 0x2
+     140: 63 86 05 0a  	beqz	a1, 0x1ec <main+0xec>
+     144: 13 06 00 00  	li	a2, 0x0
+     148: 93 06 10 00  	li	a3, 0x1
+     14c: 13 07 06 00  	mv	a4, a2
+     150: 13 86 06 00  	mv	a2, a3
+     154: 93 85 f5 ff  	addi	a1, a1, -0x1
+     158: b3 06 d7 00  	add	a3, a4, a3
+     15c: e3 98 05 fe  	bnez	a1, 0x14c <main+0x4c>
+     160: b7 b5 0c 00  	lui	a1, 0xcb
+     164: 93 85 85 22  	addi	a1, a1, 0x228
+     168: 63 12 b6 08  	bne	a2, a1, 0x1ec <main+0xec>
+     16c: 13 01 01 ff  	addi	sp, sp, -0x10
+     170: 23 26 11 00  	sw	ra, 0xc(sp)
+     174: 37 05 00 00  	lui	a0, 0x0
+     178: 03 25 05 43  	lw	a0, 0x430(a0)
+     17c: 97 00 00 00  	auipc	ra, 0x0
+     180: e7 80 80 14  	jalr	0x148(ra) <fib_rec>
+     184: 93 05 05 00  	mv	a1, a0
+     188: 13 06 00 09  	li	a2, 0x90
+     18c: 13 05 30 00  	li	a0, 0x3
+     190: 63 94 c5 12  	bne	a1, a2, 0x2b8 <main+0x1b8>
+     194: 13 05 00 00  	li	a0, 0x0
+     198: b7 05 00 00  	lui	a1, 0x0
+     19c: 93 85 05 40  	addi	a1, a1, 0x400
+     1a0: 13 86 45 00  	addi	a2, a1, 0x4
+     1a4: 93 06 90 00  	li	a3, 0x9
+     1a8: 6f 00 c0 00  	j	0x1b4 <main+0xb4>
+     1ac: 13 05 15 00  	addi	a0, a0, 0x1
+     1b0: 63 00 d5 04  	beq	a0, a3, 0x1f0 <main+0xf0>
+     1b4: 13 17 25 00  	slli	a4, a0, 0x2
+     1b8: 33 87 e5 40  	sub	a4, a1, a4
+     1bc: 13 07 87 02  	addi	a4, a4, 0x28
+     1c0: 93 07 06 00  	mv	a5, a2
+     1c4: 6f 00 c0 00  	j	0x1d0 <main+0xd0>
+     1c8: 93 87 47 00  	addi	a5, a5, 0x4
+     1cc: e3 80 e7 fe  	beq	a5, a4, 0x1ac <main+0xac>
+     1d0: 03 a8 c7 ff  	lw	a6, -0x4(a5)
+     1d4: 83 a8 07 00  	lw	a7, 0x0(a5)
+     1d8: e3 d8 08 ff  	bge	a7, a6, 0x1c8 <main+0xc8>
+     1dc: 23 ae 17 ff  	sw	a7, -0x4(a5)
+     1e0: 23 a0 07 01  	sw	a6, 0x0(a5)
+     1e4: 6f f0 5f fe  	j	0x1c8 <main+0xc8>
+     1e8: 13 05 10 00  	li	a0, 0x1
+     1ec: 67 80 00 00  	ret
+     1f0: b7 05 00 00  	lui	a1, 0x0
+     1f4: 03 a6 05 40  	lw	a2, 0x400(a1)
+     1f8: 93 06 c0 f9  	li	a3, -0x64
+     1fc: 13 05 40 00  	li	a0, 0x4
+     200: 63 1c d6 0a  	bne	a2, a3, 0x2b8 <main+0x1b8>
+     204: 13 86 05 40  	addi	a2, a1, 0x400
+     208: 13 06 46 00  	addi	a2, a2, 0x4
+     20c: b7 05 00 00  	lui	a1, 0x0
+     210: 93 86 05 44  	addi	a3, a1, 0x440
+     214: 93 05 f0 ff  	li	a1, -0x1
+     218: 13 07 80 00  	li	a4, 0x8
+     21c: 63 82 e5 02  	beq	a1, a4, 0x240 <main+0x140>
+     220: 83 27 06 00  	lw	a5, 0x0(a2)
+     224: 03 a8 06 00  	lw	a6, 0x0(a3)
+     228: 93 85 15 00  	addi	a1, a1, 0x1
+     22c: 13 06 46 00  	addi	a2, a2, 0x4
+     230: 93 86 46 00  	addi	a3, a3, 0x4
+     234: e3 84 07 ff  	beq	a5, a6, 0x21c <main+0x11c>
+     238: 13 06 90 00  	li	a2, 0x9
+     23c: 63 ee c5 06  	bltu	a1, a2, 0x2b8 <main+0x1b8>
+     240: 93 05 00 00  	li	a1, 0x0
+     244: 37 05 00 00  	lui	a0, 0x0
+     248: 13 05 45 43  	addi	a0, a0, 0x434
+     24c: 13 06 85 00  	addi	a2, a0, 0x8
+     250: 83 46 05 00  	lbu	a3, 0x0(a0)
+     254: 13 05 15 00  	addi	a0, a0, 0x1
+     258: b3 85 d5 00  	add	a1, a1, a3
+     25c: e3 1a c5 fe  	bne	a0, a2, 0x250 <main+0x150>
+     260: 13 06 70 38  	li	a2, 0x387
+     264: 13 05 50 00  	li	a0, 0x5
+     268: 63 98 c5 04  	bne	a1, a2, 0x2b8 <main+0x1b8>
+     26c: 37 05 00 00  	lui	a0, 0x0
+     270: 83 45 55 43  	lbu	a1, 0x435(a0)
+     274: 13 06 00 08  	li	a2, 0x80
+     278: 13 05 60 00  	li	a0, 0x6
+     27c: 63 9e c5 02  	bne	a1, a2, 0x2b8 <main+0x1b8>
+     280: 37 05 01 00  	lui	a0, 0x10
+     284: 13 06 e5 ff  	addi	a2, a0, -0x2
+     288: 23 15 c1 00  	sh	a2, 0xa(sp)
+     28c: 37 15 00 00  	lui	a0, 0x1
+     290: 93 05 45 23  	addi	a1, a0, 0x234
+     294: 23 14 b1 00  	sh	a1, 0x8(sp)
+     298: 83 56 a1 00  	lhu	a3, 0xa(sp)
+     29c: 13 05 70 00  	li	a0, 0x7
+     2a0: 63 9c c6 00  	bne	a3, a2, 0x2b8 <main+0x1b8>
+     2a4: 03 55 81 00  	lhu	a0, 0x8(sp)
+     2a8: 33 45 b5 00  	xor	a0, a0, a1
+     2ac: 13 35 15 00  	seqz	a0, a0
+     2b0: 13 05 f5 ff  	addi	a0, a0, -0x1
+     2b4: 13 75 75 00  	andi	a0, a0, 0x7
+     2b8: 83 20 c1 00  	lw	ra, 0xc(sp)
+     2bc: 13 01 01 01  	addi	sp, sp, 0x10
+     2c0: 67 80 00 00  	ret
+
+000002c4 <fib_rec>:
+     2c4: 13 01 01 ff  	addi	sp, sp, -0x10
+     2c8: 23 26 11 00  	sw	ra, 0xc(sp)
+     2cc: 23 24 81 00  	sw	s0, 0x8(sp)
+     2d0: 23 22 91 00  	sw	s1, 0x4(sp)
+     2d4: 23 20 21 01  	sw	s2, 0x0(sp)
+     2d8: 13 04 05 00  	mv	s0, a0
+     2dc: 93 04 00 00  	li	s1, 0x0
+     2e0: 13 09 20 00  	li	s2, 0x2
+     2e4: 63 6e 24 01  	bltu	s0, s2, 0x300 <fib_rec+0x3c>
+     2e8: 13 05 f4 ff  	addi	a0, s0, -0x1
+     2ec: 97 00 00 00  	auipc	ra, 0x0
+     2f0: e7 80 80 fd  	jalr	-0x28(ra) <fib_rec>
+     2f4: b3 84 a4 00  	add	s1, s1, a0
+     2f8: 13 04 e4 ff  	addi	s0, s0, -0x2
+     2fc: e3 76 24 ff  	bgeu	s0, s2, 0x2e8 <fib_rec+0x24>
+     300: 33 05 94 00  	add	a0, s0, s1
+     304: 83 20 c1 00  	lw	ra, 0xc(sp)
+     308: 03 24 81 00  	lw	s0, 0x8(sp)
+     30c: 83 24 41 00  	lw	s1, 0x4(sp)
+     310: 03 29 01 00  	lw	s2, 0x0(sp)
+     314: 13 01 01 01  	addi	sp, sp, 0x10
+     318: 67 80 00 00  	ret
